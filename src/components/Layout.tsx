@@ -1,9 +1,10 @@
-import { BarChart3, CalendarDays, LayoutGrid, ListOrdered, Package, Settings, Users, Wallet } from 'lucide-react'
-import { useEffect } from 'react'
+import { BarChart3, CalendarDays, LayoutGrid, ListOrdered, Package, Search, Settings, Users, Wallet } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CONFIG_INICIAL, db } from '../lib/db'
 import { useAlertasInventario } from '../lib/inventario'
 import { useConfig } from '../lib/useConfig'
+import BuscadorGlobal from './BuscadorGlobal'
 import { IndicadorNube } from './CuentaNube'
 import RecordatorioRespaldo from './RecordatorioRespaldo'
 
@@ -40,6 +41,14 @@ export default function Layout() {
     })()
   }, [navigate, pathname])
   const enMas = pathname === '/mas' || SECUNDARIOS.some((s) => pathname.startsWith(s.to))
+  const [buscar, setBuscar] = useState(false)
+
+  // Ctrl+K (o Cmd+K) abre el buscador desde cualquier pantalla
+  useEffect(() => {
+    const fn = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setBuscar(true) } }
+    document.addEventListener('keydown', fn)
+    return () => document.removeEventListener('keydown', fn)
+  }, [])
 
   const enlaceLateral = (to: string, label: string, I: typeof Users) => (
     <NavLink key={to} to={to} end={to === '/'}
@@ -58,6 +67,9 @@ export default function Layout() {
             <p className="flex items-center gap-1.5 truncate text-xs text-slate-500"><IndicadorNube />{config.dentista || 'Nube'}</p>
           </div>
         </div>
+        <button onClick={() => setBuscar(true)} className="mb-4 flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-500 hover:border-teal-300">
+          <Search size={16} /> Buscar… <kbd className="ml-auto rounded border border-slate-200 px-1.5 text-[10px]">Ctrl K</kbd>
+        </button>
         <nav className="space-y-1">
           {principales.map(({ to, label, icono }) => enlaceLateral(to, label, icono))}
           <div className="my-3 border-t border-slate-100" />
@@ -65,10 +77,18 @@ export default function Layout() {
         </nav>
       </aside>
 
-      <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-6 md:px-8 md:pb-10">
+      <header className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-slate-200 bg-white/90 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden">
+        <img src="/icon.svg" alt="" className="h-7 w-7" />
+        <p className="min-w-0 flex-1 truncate text-sm font-semibold">{config.consultorio}</p>
+        <button onClick={() => setBuscar(true)} className="btn-ghost -mr-2 p-2.5" aria-label="Buscar paciente o pantalla"><Search size={21} /></button>
+      </header>
+
+      <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-6">
         {pathname === '/' && <RecordatorioRespaldo />}
         <Outlet />
       </main>
+
+      <BuscadorGlobal abierto={buscar} onCerrar={() => setBuscar(false)} />
 
       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         {principales.map(({ to, corto, icono: I }) => (
