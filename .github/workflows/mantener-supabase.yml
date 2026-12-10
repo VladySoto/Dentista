@@ -1,0 +1,27 @@
+# Supabase (plan gratis) pausa los proyectos que pasan ~7 días sin uso.
+# Esta tarea hace una consulta pequeña a la base de datos todos los días para mantenerlo activo.
+# Usa solo la llave pública (la misma que va dentro de la app); no toca datos de pacientes.
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    - cron: '17 11 * * *' # todos los días, 07:17 en Bolivia
+  workflow_dispatch: {}   # también se puede correr a mano desde la pestaña Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar la base de datos
+        env:
+          URL: https://yexxophryckbcwjffklo.supabase.co
+          LLAVE: sb_publishable_xZZfv2FizW4-scN4-Bqx6g_xdkXrJ_M
+        run: |
+          codigo=$(curl -sS -o respuesta.txt -w '%{http_code}' -X POST "$URL/rest/v1/rpc/info_consultorio" \
+            -H "apikey: $LLAVE" -H "Content-Type: application/json" -d '{"p_codigo":"mantener-activo"}')
+          echo "Respuesta HTTP $codigo: $(cat respuesta.txt)"
+          if [ "$codigo" != "200" ]; then
+            echo "::error::Supabase no respondió bien. Si el proyecto está pausado, entra a supabase.com y toca 'Restore project'."
+            exit 1
+          fi
