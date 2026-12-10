@@ -8,6 +8,7 @@ import CapaDialogos from './components/CapaDialogos'
 import Layout from './components/Layout'
 import { iniciarSincronizacion } from './lib/sync'
 import Ajustes from './pages/Ajustes'
+import Bienvenida from './pages/Bienvenida'
 import Caja from './pages/Caja'
 import Cartel from './pages/Cartel'
 import Citas from './pages/Citas'
@@ -31,6 +32,7 @@ export function montar(raiz: Root) {
       <BrowserRouter>
         <Routes>
           <Route path="cartel" element={<Bloqueo><Cartel /></Bloqueo>} />
+          <Route path="bienvenida" element={<Bloqueo><Bienvenida /></Bloqueo>} />
           <Route element={<Bloqueo><Layout /></Bloqueo>}>
             <Route index element={<SalaEspera />} />
             <Route path="citas" element={<Citas />} />

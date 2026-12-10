@@ -71,6 +71,7 @@ const CATEGORIAS: Categoria[] = [
           <li><b>iPhone (Safari):</b> botón Compartir → “Agregar a inicio”.</li>
           <li><b>PC (Chrome/Edge):</b> ícono de instalar en la barra de direcciones.</li>
         </ul>
+        <Link to="/bienvenida" className="btn-soft mt-4">Repetir el asistente de bienvenida</Link>
         <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
           Versión del {new Date(__VERSION__).toLocaleString('es', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {location.host}
         </p>
@@ -124,17 +125,23 @@ function Seccion({ icono, titulo, sub, children }: { icono: ReactNode; titulo: s
 }
 
 /** Formulario sobre la configuración con botón Guardar y aviso de guardado. */
-function useFormConfig() {
+function useFormConfig(autoGuardar = false) {
   const config = useConfig()
   const [form, setForm] = useState<Config>(config)
   const [ok, setOk] = useState(false)
   useEffect(() => setForm(config), [config])
   const cambiado = JSON.stringify(form) !== JSON.stringify(config)
+  // En el asistente se guarda solo mientras se escribe (no hay que acordarse del botón)
+  useEffect(() => {
+    if (!autoGuardar || !cambiado) return
+    const t = setTimeout(() => db.config.put(form), 400)
+    return () => clearTimeout(t)
+  }, [autoGuardar, cambiado, form])
   async function guardar() {
     await db.config.put(form)
     setOk(true); setTimeout(() => setOk(false), 2000)
   }
-  const boton = (
+  const boton = autoGuardar ? null : (
     <button className="btn-primary mt-4" onClick={guardar} disabled={!cambiado && !ok}>
       {ok ? <><Check size={18} /> Guardado</> : 'Guardar cambios'}
     </button>
@@ -142,8 +149,8 @@ function useFormConfig() {
   return { form, setForm, boton }
 }
 
-function DatosConsultorio() {
-  const { form, setForm, boton } = useFormConfig()
+export function DatosConsultorio({ autoGuardar = false }: { autoGuardar?: boolean }) {
+  const { form, setForm, boton } = useFormConfig(autoGuardar)
   const set = (k: 'consultorio' | 'dentista' | 'matricula' | 'telefono' | 'direccion' | 'horario') =>
     (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
   return (
@@ -167,7 +174,7 @@ function DatosConsultorio() {
   )
 }
 
-function Tratamientos() {
+export function Tratamientos() {
   const lista = useLiveQuery(() => db.tratamientos.orderBy('nombre').toArray(), [])
   const [nombre, setNombre] = useState('')
   const [precio, setPrecio] = useState('')

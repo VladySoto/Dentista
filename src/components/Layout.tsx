@@ -1,5 +1,7 @@
 import { BarChart3, CalendarDays, LayoutGrid, ListOrdered, Package, Settings, Users, Wallet } from 'lucide-react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { CONFIG_INICIAL, db } from '../lib/db'
 import { useAlertasInventario } from '../lib/inventario'
 import { useConfig } from '../lib/useConfig'
 import { IndicadorNube } from './CuentaNube'
@@ -24,6 +26,19 @@ export default function Layout() {
   const config = useConfig()
   const alertas = useAlertasInventario()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  // Primera vez en este dispositivo (sin pacientes ni datos del consultorio): abre el asistente
+  useEffect(() => {
+    if (pathname !== '/') return
+    (async () => {
+      if (await db.meta.get('asistente')) return
+      const cfg = await db.config.get('general')
+      const nuevo = (await db.pacientes.count()) === 0 && (!cfg || cfg.consultorio === CONFIG_INICIAL.consultorio)
+      if (nuevo) navigate('/bienvenida', { replace: true })
+      else await db.meta.put({ clave: 'asistente', valor: 'no-hacía-falta' })
+    })()
+  }, [navigate, pathname])
   const enMas = pathname === '/mas' || SECUNDARIOS.some((s) => pathname.startsWith(s.to))
 
   const enlaceLateral = (to: string, label: string, I: typeof Users) => (
