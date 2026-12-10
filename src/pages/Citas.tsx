@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarDays, ChevronLeft, ChevronRight, MessageCircle, Plus, Trash2 } from 'lucide-react'
+import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight, MessageCircle, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PacienteSelector from '../components/PacienteSelector'
@@ -20,9 +20,61 @@ function moverDia(fecha: string, dias: number) {
   const d = new Date(fecha + 'T00:00'); d.setDate(d.getDate() + dias); return hoy(d)
 }
 
+/** Lunes de la semana de una fecha. */
+function lunesDe(fecha: string) {
+  const d = new Date(fecha + 'T00:00')
+  return moverDia(fecha, -((d.getDay() + 6) % 7))
+}
+
+/** Agenda de la semana: lista por día en el celular, 7 columnas en pantallas grandes. */
+function Semana({ desde, onElegirDia }: { desde: string; onElegirDia: (d: string) => void }) {
+  const dias = Array.from({ length: 7 }, (_, i) => moverDia(desde, i))
+  const datos = useLiveQuery(async () => {
+    const citas = (await db.citas.where('fecha').between(dias[0], dias[6], true, true).toArray()).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora))
+    const pacientes = new Map((await db.pacientes.bulkGet([...new Set(citas.map((c) => c.pacienteId))])).filter(Boolean).map((p) => [p!.id!, p!]))
+    return { citas, pacientes }
+  }, [desde])
+  if (!datos) return null
+  const total = datos.citas.filter((c) => c.estado !== 'cancelada').length
+  return (
+    <>
+      <p className="mb-3 text-sm text-slate-500">{total ? `${total} cita${total === 1 ? '' : 's'} esta semana` : 'Sin citas esta semana'}</p>
+      <div className="space-y-3 lg:grid lg:grid-cols-7 lg:gap-2 lg:space-y-0">
+        {dias.map((d) => {
+          const del = datos.citas.filter((c) => c.fecha === d)
+          const dt = new Date(d + 'T00:00')
+          const esHoy = d === hoy()
+          return (
+            <section key={d} className={`card overflow-hidden lg:min-h-[12rem] ${esHoy ? 'border-teal-300 ring-1 ring-teal-200' : ''}`}>
+              <button onClick={() => onElegirDia(d)} className={`flex w-full items-center justify-between px-3 py-2 text-left ${esHoy ? 'bg-teal-50' : 'bg-slate-50'}`}>
+                <span className="text-sm font-semibold first-letter:uppercase">{dt.toLocaleDateString('es', { weekday: 'long', day: 'numeric' })}{esHoy && ' · hoy'}</span>
+                <span className="text-xs text-slate-500">{del.length || ''}</span>
+              </button>
+              {del.length === 0 ? <p className="px-3 py-2 text-xs text-slate-500 lg:py-3">—</p> : (
+                <ul className="divide-y divide-slate-100">
+                  {del.map((c) => (
+                    <li key={c.id}>
+                      <button onClick={() => onElegirDia(d)} className={`flex w-full items-center gap-2 px-3 py-2 text-left lg:flex-col lg:items-start lg:gap-0 ${c.estado === 'cancelada' ? 'line-through decoration-slate-500 [&>span:not(.chip)]:!text-slate-500' : ''}`}>
+                        <span className="w-12 shrink-0 text-sm font-bold text-teal-700">{c.hora}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm lg:w-full">{datos.pacientes.get(c.pacienteId)?.nombre}</span>
+                        <span className={`chip shrink-0 lg:mt-1 ${ESTADO[c.estado].cls}`}>{ESTADO[c.estado].label}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
 export default function Citas() {
   const config = useConfig()
   const [fecha, setFecha] = useState(hoy())
+  const [vista, setVista] = useState<'dia' | 'semana'>('dia')
   const [modal, setModal] = useState(false)
   const [pacienteId, setPacienteId] = useState<number | null>(null)
   const [form, setForm] = useState({ fecha: hoy(), hora: '09:00', motivo: '' })
@@ -57,6 +109,25 @@ export default function Citas() {
       <Encabezado titulo="Citas" sub="Para pacientes que reservan con anticipación"
         accion={<button className="btn-primary" onClick={abrir} aria-label="Nueva cita"><Plus size={18} /><span className="hidden sm:inline">Nueva cita</span></button>} />
 
+      <div className="mb-4 grid grid-cols-2 rounded-xl bg-slate-200/60 p-1" role="tablist" aria-label="Vista">
+        {([['dia', 'Día', CalendarDays], ['semana', 'Semana', CalendarRange]] as const).map(([k, l, I]) => (
+          <button key={k} role="tab" aria-selected={vista === k} onClick={() => setVista(k)}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold transition ${vista === k ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'}`}><I size={16} /> {l}</button>
+        ))}
+      </div>
+
+      {vista === 'semana' ? (
+        <>
+          <div className="mb-4 flex items-center justify-between">
+            <button className="btn-ghost p-2" onClick={() => setFecha(moverDia(lunesDe(fecha), -7))} aria-label="Semana anterior"><ChevronLeft /></button>
+            <p className="text-center font-semibold">
+              {new Date(lunesDe(fecha) + 'T00:00').toLocaleDateString('es', { day: 'numeric', month: 'short' })} – {new Date(moverDia(lunesDe(fecha), 6) + 'T00:00').toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </p>
+            <button className="btn-ghost p-2" onClick={() => setFecha(moverDia(lunesDe(fecha), 7))} aria-label="Semana siguiente"><ChevronRight /></button>
+          </div>
+          <Semana desde={lunesDe(fecha)} onElegirDia={(d) => { setFecha(d); setVista('dia') }} />
+        </>
+      ) : (<>
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
         {dias.map((d) => {
           const dt = new Date(d + 'T00:00')
@@ -102,13 +173,14 @@ export default function Citas() {
                     {Object.entries(ESTADO).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                   </select>
                   {wa && <a href={wa} target="_blank" rel="noreferrer" className="btn-ghost px-2.5 py-1.5 text-xs"><MessageCircle size={15} /> Recordar</a>}
-                  <button className="btn-ghost ml-auto px-2.5 py-1.5 text-xs text-rose-600" onClick={() => borrarConDeshacer('citas', c.id!, 'Cita eliminada')}><Trash2 size={15} /></button>
+                  <button className="btn-ghost ml-auto px-2.5 py-1.5 text-xs text-rose-600" aria-label="Eliminar cita" onClick={() => borrarConDeshacer('citas', c.id!, 'Cita eliminada')}><Trash2 size={15} /></button>
                 </div>
               </div>
             )
           })}
         </div>
       )}
+      </>)}
 
       <Modal abierto={modal} onCerrar={() => setModal(false)} titulo="Nueva cita">
         {!pacienteId ? <PacienteSelector onElegir={setPacienteId} /> : (
