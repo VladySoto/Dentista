@@ -47,6 +47,7 @@ React 18 + TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), vite-plugin-pwa, S
 npm install
 npm run dev      # desarrollo
 npm run build    # producción (carpeta dist/)
+npm test         # pruebas automáticas (después de build)
 ```
 
 > Sin cuenta, los datos se guardan solo en el navegador del dispositivo. Con cuenta, se guardan también en la nube.

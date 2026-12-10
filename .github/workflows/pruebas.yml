@@ -1,0 +1,39 @@
+# Cada vez que se sube un cambio, GitHub arma la app y prueba los flujos principales
+# (fichas, QR, nube, PIN, pacientes). Si algo se rompe, GitHub avisa por correo.
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Compilar la app
+        run: npm run build
+      - name: Instalar el navegador de pruebas
+        run: npx playwright install --with-deps chromium
+      - name: Probar
+        run: npm test
+      - name: Guardar el informe si algo falló
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-pruebas
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
