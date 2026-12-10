@@ -100,23 +100,23 @@ function Visor({ archivo, onCerrar }: { archivo: Archivo; onCerrar: () => void }
   }, [archivo, onCerrar])
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/95 text-white">
+    <div className="fixed inset-0 z-50 flex flex-col bg-fijo-negro/95 text-fijo-blanco">
       <div className="flex items-center gap-2 p-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{TIPOS[archivo.tipo]} · {fechaCorta(archivo.fecha)} {hora(archivo.fecha)}</p>
-          {archivo.nota && <p className="truncate text-sm text-slate-300">{archivo.nota}</p>}
+          {archivo.nota && <p className="truncate text-sm text-fijo-blanco/80">{archivo.nota}</p>}
         </div>
-        {url && <a href={url} target="_blank" rel="noreferrer" className="btn px-3 py-2 text-white hover:bg-white/10" aria-label="Abrir en tamaño completo"><ExternalLink size={20} /></a>}
-        <button className="btn px-3 py-2 text-rose-300 hover:bg-white/10" aria-label="Eliminar"
+        {url && <a href={url} target="_blank" rel="noreferrer" className="btn px-3 py-2 text-fijo-blanco hover:bg-fijo-blanco/10" aria-label="Abrir en tamaño completo"><ExternalLink size={20} /></a>}
+        <button className="btn px-3 py-2 text-[#fda4af] hover:bg-fijo-blanco/10" aria-label="Eliminar"
           onClick={async () => { if (await confirmar({ titulo: '¿Eliminar esta imagen?', texto: 'También se borrará de la nube.', si: 'Eliminar', peligro: true })) { await borrarImagen(archivo.id!); onCerrar() } }}>
           <Trash2 size={20} />
         </button>
-        <button className="btn px-3 py-2 text-white hover:bg-white/10" onClick={onCerrar} aria-label="Cerrar"><X size={24} /></button>
+        <button className="btn px-3 py-2 text-fijo-blanco hover:bg-fijo-blanco/10" onClick={onCerrar} aria-label="Cerrar"><X size={24} /></button>
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-2">
         {url ? <img src={url} alt={archivo.nota || TIPOS[archivo.tipo]} className="max-h-full max-w-full object-contain" />
-          : error ? <div className="max-w-sm text-center"><img src={archivo.miniatura} alt="" className="mx-auto mb-4 w-48 rounded-xl opacity-60" /><p className="text-sm text-slate-300">{error}</p></div>
-          : <Loader2 size={36} className="animate-spin text-slate-500" />}
+          : error ? <div className="max-w-sm text-center"><img src={archivo.miniatura} alt="" className="mx-auto mb-4 w-48 rounded-xl opacity-60" /><p className="text-sm text-fijo-blanco/80">{error}</p></div>
+          : <Loader2 size={36} className="animate-spin text-fijo-blanco/60" />}
       </div>
     </div>
   )

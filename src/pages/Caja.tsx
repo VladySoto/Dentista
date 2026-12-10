@@ -84,7 +84,7 @@ export default function Caja() {
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-3">
-        <div className="card col-span-2 bg-gradient-to-br from-teal-700 to-cyan-800 p-5 text-white">
+        <div className="tema-claro card col-span-2 border-transparent bg-gradient-to-br from-teal-700 to-cyan-800 p-5 text-white">
           <p className="text-sm text-teal-50">Cobrado {periodo === 'hoy' ? 'hoy' : 'este mes'}</p>
           <p className="text-3xl font-bold">Bs {dinero(total)}</p>
           <p className="mt-1 text-sm text-teal-50">{datos.atenciones} consulta(s) registrada(s)</p>

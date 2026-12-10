@@ -101,10 +101,10 @@ export default function PacienteDetalle() {
       <Link to={turno ? '/' : '/pacientes'} className="btn-ghost -ml-3 mb-3 px-3 py-1.5"><ArrowLeft size={18} /> {turno ? 'Sala de espera' : 'Pacientes'}</Link>
 
       {turno && (
-        <div className="mb-4 rounded-2xl bg-gradient-to-br from-teal-700 to-cyan-800 p-4 text-white shadow-lg shadow-teal-700/20">
+        <div className="tema-claro mb-4 rounded-2xl bg-gradient-to-br from-teal-700 to-cyan-800 p-4 text-white shadow-lg shadow-teal-700/20">
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 flex-col items-center justify-center rounded-xl bg-white/20 font-bold leading-none">
-              <span className="text-[9px] uppercase opacity-80">{turno.numero ? 'ficha' : 'cita'}</span>
+              <span className="text-[9px] uppercase opacity-90">{turno.numero ? 'ficha' : 'cita'}</span>
               <span className="text-xl">{numeroVisible(turno)}</span>
             </div>
             <div className="min-w-0 flex-1">

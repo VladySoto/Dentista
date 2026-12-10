@@ -71,6 +71,7 @@ const CATEGORIAS: Categoria[] = [
           <li><b>iPhone (Safari):</b> botón Compartir → “Agregar a inicio”.</li>
           <li><b>PC (Chrome/Edge):</b> ícono de instalar en la barra de direcciones.</li>
         </ul>
+        <Apariencia />
         <Link to="/bienvenida" className="btn-soft mt-4">Repetir el asistente de bienvenida</Link>
         <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
           Versión del {new Date(__VERSION__).toLocaleString('es', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {location.host}
@@ -405,5 +406,28 @@ function Respaldo() {
       {msg && <p className="mt-3 text-sm font-medium text-teal-700">{msg}</p>}
       <p className="mt-3 text-xs text-slate-500">En el celular se abre el menú de compartir: elige <b>Drive</b> y la carpeta. La copia incluye pacientes, historial, citas, caja e inventario. Las fotos completas quedan en la nube (en la copia van sus miniaturas).</p>
     </Seccion>
+  )
+}
+
+/** Modo claro, oscuro o automático (según el celular). Se guarda en este dispositivo. */
+function Apariencia() {
+  const [tema, setTema] = useState(() => { try { return localStorage.getItem('tema') ?? 'auto' } catch { return 'auto' } })
+  function elegir(t: string) {
+    setTema(t)
+    try { t === 'auto' ? localStorage.removeItem('tema') : localStorage.setItem('tema', t) } catch { /* sin almacenamiento */ }
+    if (t === 'auto') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = t === 'claro' ? 'light' : 'dark'
+  }
+  return (
+    <div className="mt-5 border-t border-slate-100 pt-4">
+      <span className="label">Apariencia</span>
+      <div className="grid grid-cols-3 rounded-xl bg-slate-100 p-1" role="radiogroup" aria-label="Apariencia">
+        {([['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']] as const).map(([k, l]) => (
+          <button key={k} role="radio" aria-checked={tema === k} onClick={() => elegir(k)}
+            className={`rounded-lg py-2 text-sm font-semibold ${tema === k ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'}`}>{l}</button>
+        ))}
+      </div>
+      <p className="mt-1.5 text-xs text-slate-500">Automático sigue el modo del celular.</p>
+    </div>
   )
 }

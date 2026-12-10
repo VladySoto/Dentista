@@ -151,7 +151,7 @@ export default function SalaEspera() {
 
       {atencion.length === 0 && (
         <button onClick={siguiente}
-          className="mb-2 flex w-full items-center gap-4 rounded-2xl bg-gradient-to-br from-teal-700 to-cyan-800 p-4 text-left text-white shadow-lg shadow-teal-700/20 transition active:scale-[.99]">
+          className="tema-claro mb-2 flex w-full items-center gap-4 rounded-2xl bg-gradient-to-br from-teal-700 to-cyan-800 p-4 text-left text-white shadow-lg shadow-teal-700/20 transition active:scale-[.99]">
           <div className="rounded-xl bg-white/20 p-3"><Megaphone size={24} /></div>
           <div className="min-w-0 flex-1">
             <p className="text-lg font-bold">Llamar ficha {siguienteNumero}</p>
@@ -384,7 +384,7 @@ function TurnoCard({ t, nombre, p, ahora, activo, siguiente, estimado, onAbrir, 
     <div className={`card flex items-center gap-3 p-3 ${activo ? 'border-teal-300 bg-teal-50/60 ring-1 ring-teal-200' : siguiente ? 'border-teal-200' : ''}`}>
       <div aria-label={etiquetaTurno(t)}
         className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl font-bold leading-none ${activo || siguiente ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
-        {t.numero ? <><span className="text-[9px] font-semibold uppercase opacity-75">ficha</span><span className="text-lg">{t.numero}</span></>
+        {t.numero ? <><span className="text-[9px] font-semibold uppercase opacity-90">ficha</span><span className="text-lg">{t.numero}</span></>
           : <span className="text-[10px] font-semibold uppercase">cita</span>}
       </div>
       <button onClick={onAbrir} className="min-w-0 flex-1 text-left">

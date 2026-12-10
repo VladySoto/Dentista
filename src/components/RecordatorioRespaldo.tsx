@@ -14,7 +14,7 @@ export default function RecordatorioRespaldo() {
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{dias === null ? 'Guarda tu primera copia de seguridad' : `Hace ${dias} días que no guardas una copia`}</p>
         <p className="text-xs text-amber-800">Un toque y la guardas en Google Drive. Así no pierdes nada aunque se pierda el celular.</p>
-        <button className="btn mt-2 bg-amber-500 px-3 py-1.5 text-xs text-white hover:bg-amber-600" disabled={ocupado}
+        <button className="btn mt-2 bg-amber-700 px-3 py-1.5 text-xs text-white hover:bg-amber-800" disabled={ocupado}
           onClick={async () => { setOcupado(true); try { await guardarRespaldo() } finally { setOcupado(false) } }}>
           <HardDriveUpload size={15} /> Guardar copia en Drive
         </button>

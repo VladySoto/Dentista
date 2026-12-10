@@ -16,7 +16,7 @@ export default function Cartel() {
   )
 
   return (
-    <div className="min-h-screen bg-slate-100 print:bg-white">
+    <div className="tema-claro min-h-screen bg-slate-100 print:bg-white">
       <div className="flex items-center justify-between gap-2 p-4 print:hidden">
         <Link to="/ajustes/qr" className="btn-ghost"><ArrowLeft size={18} /> Volver</Link>
         <button className="btn-primary" onClick={() => window.print()}><Printer size={18} /> Imprimir</button>

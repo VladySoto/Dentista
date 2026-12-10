@@ -152,11 +152,11 @@ function BarrasMeses({ meses, seleccionado, onElegir }: {
   const f = foco !== null ? meses[foco] : null
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img"
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full text-slate-900" role="img"
         aria-label={meses.map((m) => `${m.etiqueta}: cobrado ${m.cobrado}, gastos ${m.gastos}`).join('; ')}
         onMouseLeave={() => setFoco(null)}>
-        {[0.5, 1].map((t) => <line key={t} x1="0" x2={W} y1={base - (base - top) * t} y2={base - (base - top) * t} stroke="#e2e8f0" strokeWidth="0.6" />)}
-        <line x1="0" x2={W} y1={base} y2={base} stroke="#cbd5e1" strokeWidth="0.8" />
+        {[0.5, 1].map((t) => <line key={t} x1="0" x2={W} y1={base - (base - top) * t} y2={base - (base - top) * t} stroke="#94a3b8" strokeOpacity="0.35" strokeWidth="0.6" />)}
+        <line x1="0" x2={W} y1={base} y2={base} stroke="#94a3b8" strokeOpacity="0.7" strokeWidth="0.8" />
         {meses.map((m, i) => {
           const x = i * ancho + ancho / 2
           const sel = m.anio === seleccionado.anio && m.mes === seleccionado.mes
@@ -165,7 +165,7 @@ function BarrasMeses({ meses, seleccionado, onElegir }: {
             <g key={i} opacity={foco === null || foco === i ? 1 : 0.45}>
               <rect x={x - bw - 1} y={base - alto(m.cobrado)} width={bw} height={alto(m.cobrado)} rx="2.5" fill={C_COBRADO} />
               <rect x={x + 1} y={base - alto(m.gastos)} width={bw} height={alto(m.gastos)} rx="2.5" fill={C_GASTOS} />
-              <text x={x} y={H - 6} textAnchor="middle" fontSize="10" fill={sel ? '#0f172a' : '#64748b'} fontWeight={sel ? 700 : 400}>{m.etiqueta}</text>
+              <text x={x} y={H - 6} textAnchor="middle" fontSize="10" fill={sel ? 'currentColor' : '#64748b'} fontWeight={sel ? 700 : 400}>{m.etiqueta}</text>
               <rect x={i * ancho} y="0" width={ancho} height={H} fill="transparent" className="cursor-pointer"
                 onMouseEnter={() => setFoco(i)} onClick={() => { setFoco(i); onElegir({ anio: m.anio, mes: m.mes }) }} />
             </g>
