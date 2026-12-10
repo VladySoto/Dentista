@@ -83,7 +83,7 @@ export default function Layout() {
         <button onClick={() => setBuscar(true)} className="btn-ghost -mr-2 p-2.5" aria-label="Buscar paciente o pantalla"><Search size={21} /></button>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-6">
+      <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-6 2xl:max-w-6xl">
         {pathname === '/' && <RecordatorioRespaldo />}
         <Outlet />
       </main>

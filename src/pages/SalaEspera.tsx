@@ -129,6 +129,9 @@ export default function SalaEspera() {
           </button>
         )} />
 
+      {/* En tablet horizontal y PC: atención y "Llamar ficha" a la izquierda (fijos), listas a la derecha */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-6">
+      <div className="min-w-0 lg:sticky lg:top-6">
       <div className="mb-4 grid grid-cols-3 gap-3">
         <Stat icono={<Ticket size={18} />} valor={ultimo ? `Ficha ${ultimo}` : '—'} label="Última llamada" />
         <Stat icono={<CheckCircle2 size={18} />} valor={atendidos.length} label="Atendidos" />
@@ -174,6 +177,8 @@ export default function SalaEspera() {
         </div>
       </button>
 
+      </div>
+      <div className="min-w-0">
       {esperando.length > 0 && (
         <section className="mb-6">
           <Titulo>Fichas anotadas que esperan</Titulo>
@@ -254,6 +259,14 @@ export default function SalaEspera() {
           </div>
         </section>
       )}
+
+      {esperando.length + pasados.length + sinFicha.length + citasPendientes.length + atendidos.length === 0 && (
+        <p className="hidden rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 lg:block">
+          Aquí aparecen las fichas anotadas, las citas de hoy y los atendidos.
+        </p>
+      )}
+      </div>
+      </div>
 
       {(reinicio || aviso) && (
         <div className="fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-white shadow-xl md:bottom-6">
