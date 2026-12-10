@@ -18,7 +18,7 @@ export default function TurnosQR() {
 
   if (!sesion) return (
     <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
-      Primero inicia sesión en <b>Cuenta y nube</b> (arriba): los turnos por QR llegan a través de la nube.
+      Primero inicia sesión en <Link to="/ajustes/nube" className="font-semibold text-teal-700 underline">Ajustes → Nube y copias</Link>: los turnos por QR llegan a través de la nube.
     </p>
   )
 

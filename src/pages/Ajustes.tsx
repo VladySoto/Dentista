@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Building2, Check, Clock, Cloud, Download, Landmark, Lock, Pill, QrCode, MessageCircle, Plus, ShieldCheck, Smartphone, Stethoscope, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, Building2, Check, ChevronRight, Clock, Cloud, Download, Landmark, Lock, Pill, QrCode, MessageCircle, Plus, ShieldCheck, Smartphone, Stethoscope, Trash2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import AjustesBloqueo from '../components/AjustesBloqueo'
 import AjustesQRPago from '../components/AjustesQRPago'
-import CuentaNube from '../components/CuentaNube'
+import CuentaNube, { IndicadorNube } from '../components/CuentaNube'
 import TurnosQR from '../components/TurnosQR'
 import { Campo, Encabezado } from '../components/ui'
 import { CONFIG_INICIAL, db, importarRespaldo, MEDICAMENTOS_EJEMPLO, rellenar, varsPlantilla, type Config } from '../lib/db'
@@ -13,42 +14,100 @@ import { guardarRespaldo, useRespaldo } from '../lib/respaldo'
 import { useConfig } from '../lib/useConfig'
 import { borrarConDeshacer, confirmar } from '../lib/dialogo'
 
-export default function Ajustes() {
-  return (
-    <>
-      <Encabezado titulo="Ajustes" />
-      <div className="space-y-4">
+type Categoria = { id: string; titulo: string; sub: string; icono: ReactNode; contenido: () => ReactNode }
+
+const CATEGORIAS: Categoria[] = [
+  {
+    id: 'consultorio', titulo: 'Consultorio', sub: 'Nombre, dentista, matrícula, dirección y horario', icono: <Building2 size={22} />,
+    contenido: () => <DatosConsultorio />,
+  },
+  {
+    id: 'atencion', titulo: 'Atención y precios', sub: 'Tratamientos y precios, tiempos por motivo, medicamentos', icono: <Stethoscope size={22} />,
+    contenido: () => <><Tratamientos /><MotivosTiempos /><Medicamentos /></>,
+  },
+  {
+    id: 'qr', titulo: 'QR de la sala', sub: 'Para que los pacientes vean cuánto les falta', icono: <QrCode size={22} />,
+    contenido: () => <Seccion icono={<QrCode size={20} />} titulo="Turnos por QR"><TurnosQR /></Seccion>,
+  },
+  {
+    id: 'cobros', titulo: 'Cobros', sub: 'QR de tu banco para cobrar', icono: <Landmark size={22} />,
+    contenido: () => (
+      <Seccion icono={<Landmark size={20} />} titulo="Cobro con QR" sub="Muestra el QR de tu banco en pantalla para que el paciente pague desde su celular.">
+        <AjustesQRPago />
+      </Seccion>
+    ),
+  },
+  {
+    id: 'mensajes', titulo: 'Mensajes de WhatsApp', sub: 'Textos de recordatorios de cita, control y saldo', icono: <MessageCircle size={22} />,
+    contenido: () => <Plantillas />,
+  },
+  {
+    id: 'seguridad', titulo: 'Seguridad', sub: 'PIN o huella para abrir la app', icono: <Lock size={22} />,
+    contenido: () => (
+      <Seccion icono={<Lock size={20} />} titulo="Bloqueo con PIN o huella"
+        sub="Protege los datos de los pacientes si el celular se pierde o lo usa otra persona. Cada dispositivo tiene su propio PIN.">
+        <AjustesBloqueo />
+      </Seccion>
+    ),
+  },
+  {
+    id: 'nube', titulo: 'Nube y copias de seguridad', sub: 'Cuenta, sincronización y copia en Google Drive', icono: <Cloud size={22} />,
+    contenido: () => (
+      <>
         <Seccion icono={<Cloud size={20} />} titulo="Cuenta y nube"
           sub="Con una cuenta, los datos se guardan en la nube y se ven en todos tus dispositivos (celular, PC, tablet). Sin internet sigue funcionando y sube los cambios después.">
           <CuentaNube />
         </Seccion>
-        <Seccion icono={<Lock size={20} />} titulo="Bloqueo con PIN o huella"
-          sub="Protege los datos de los pacientes si el celular se pierde o lo usa otra persona. Cada dispositivo tiene su propio PIN.">
-          <AjustesBloqueo />
-        </Seccion>
-        <Seccion icono={<QrCode size={20} />} titulo="Turnos por QR">
-          <TurnosQR />
-        </Seccion>
-        <DatosConsultorio />
-        <Seccion icono={<Landmark size={20} />} titulo="Cobro con QR"
-          sub="Muestra el QR de tu banco en pantalla para que el paciente pague desde su celular.">
-          <AjustesQRPago />
-        </Seccion>
-        <Tratamientos />
-        <MotivosTiempos />
-        <Medicamentos />
-        <Plantillas />
         <Respaldo />
-        <Seccion icono={<Smartphone size={20} />} titulo="Instalar como app">
-          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-500">
-            <li><b>Android (Chrome):</b> menú ⋮ → “Instalar aplicación”.</li>
-            <li><b>iPhone (Safari):</b> botón Compartir → “Agregar a inicio”.</li>
-            <li><b>PC (Chrome/Edge):</b> ícono de instalar en la barra de direcciones.</li>
-          </ul>
-          <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-            Versión del {new Date(__VERSION__).toLocaleString('es', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {location.host}
-          </p>
-        </Seccion>
+      </>
+    ),
+  },
+  {
+    id: 'app', titulo: 'App', sub: 'Instalar en el celular o la PC, versión', icono: <Smartphone size={22} />,
+    contenido: () => (
+      <Seccion icono={<Smartphone size={20} />} titulo="Instalar como app">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-500">
+          <li><b>Android (Chrome):</b> menú ⋮ → “Instalar aplicación”.</li>
+          <li><b>iPhone (Safari):</b> botón Compartir → “Agregar a inicio”.</li>
+          <li><b>PC (Chrome/Edge):</b> ícono de instalar en la barra de direcciones.</li>
+        </ul>
+        <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+          Versión del {new Date(__VERSION__).toLocaleString('es', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {location.host}
+        </p>
+      </Seccion>
+    ),
+  },
+]
+
+/** Ajustes: una lista corta de categorías; cada una abre su pantalla (/ajustes/consultorio, /ajustes/atencion…). */
+export default function Ajustes() {
+  const cat = CATEGORIAS.find((c) => c.id === useParams()['*'])
+  const { sesion, estado } = useSync()
+
+  if (cat) return (
+    <>
+      <Link to="/ajustes" className="btn-ghost -ml-3 mb-3 px-3 py-1.5"><ArrowLeft size={18} /> Ajustes</Link>
+      <Encabezado titulo={cat.titulo} />
+      <div className="space-y-4">{cat.contenido()}</div>
+    </>
+  )
+
+  return (
+    <>
+      <Encabezado titulo="Ajustes" />
+      <div className="card divide-y divide-slate-100 overflow-hidden">
+        {CATEGORIAS.map((c) => (
+          <Link key={c.id} to={`/ajustes/${c.id}`} className="flex items-center gap-4 p-4 hover:bg-slate-50">
+            <div className="rounded-xl bg-teal-50 p-2.5 text-teal-700">{c.icono}</div>
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-2 font-semibold">{c.titulo}{c.id === 'nube' && <IndicadorNube />}</p>
+              <p className="truncate text-sm text-slate-500">
+                {c.id === 'nube' && sesion ? (estado === 'ok' ? `Todo guardado en la nube · ${sesion.user.email}` : c.sub) : c.sub}
+              </p>
+            </div>
+            <ChevronRight size={18} className="text-slate-300" />
+          </Link>
+        ))}
       </div>
     </>
   )

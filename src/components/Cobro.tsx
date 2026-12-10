@@ -41,8 +41,8 @@ export function BotonCobrarQR({ monto, onPagado }: { monto: number; onPagado?: (
         ) : (
           <div className="space-y-3 text-sm text-slate-600">
             <p>Todavía no cargaste el QR de cobro de tu banco.</p>
-            <p>Desde la app de tu banco, genera tu QR para recibir pagos, toma una captura de pantalla y súbela en <b>Ajustes → Cobro con QR</b>.</p>
-            <Link to="/ajustes" className="btn-primary w-full">Ir a Ajustes</Link>
+            <p>Desde la app de tu banco, genera tu QR para recibir pagos, toma una captura de pantalla y súbela en <b>Ajustes → Cobros</b>.</p>
+            <Link to="/ajustes/cobros" className="btn-primary w-full">Ir a Ajustes → Cobros</Link>
           </div>
         )}
       </Modal>

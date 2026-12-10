@@ -11,14 +11,14 @@ export default function Cartel() {
   if (!config.codigoQR) return (
     <div className="p-8 text-center">
       <p>Primero activa los turnos por QR en Ajustes.</p>
-      <Link to="/ajustes" className="btn-primary mt-4">Ir a Ajustes</Link>
+      <Link to="/ajustes/qr" className="btn-primary mt-4">Ir a Ajustes → QR de la sala</Link>
     </div>
   )
 
   return (
     <div className="min-h-screen bg-slate-100 print:bg-white">
       <div className="flex items-center justify-between gap-2 p-4 print:hidden">
-        <Link to="/ajustes" className="btn-ghost"><ArrowLeft size={18} /> Volver</Link>
+        <Link to="/ajustes/qr" className="btn-ghost"><ArrowLeft size={18} /> Volver</Link>
         <button className="btn-primary" onClick={() => window.print()}><Printer size={18} /> Imprimir</button>
       </div>
       <div className="mx-auto flex aspect-[210/297] w-full max-w-[210mm] flex-col items-center bg-white px-[8%] py-[7%] text-center shadow-xl print:shadow-none">
