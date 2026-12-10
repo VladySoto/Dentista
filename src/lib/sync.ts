@@ -281,7 +281,8 @@ export async function crearCuenta(email: string, password: string) {
 
 export async function cerrarSesion() {
   canal?.unsubscribe(); canal = null
-  await supabase.auth.signOut()
+  // 'local': cierra la sesión en este dispositivo aunque no haya internet
+  await supabase.auth.signOut({ scope: 'local' })
 }
 
 function traducir(msg: string) {

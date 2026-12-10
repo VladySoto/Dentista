@@ -1,7 +1,8 @@
-import { Cloud, CloudOff, LogOut, RefreshCw } from 'lucide-react'
+import { Cloud, CloudOff, LogOut, RefreshCw, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { cerrarSesion, crearCuenta, iniciarSesion, sincronizar, useSync } from '../lib/sync'
 import { Campo } from './ui'
+import { borrarDispositivo } from '../lib/bloqueo'
 import { confirmar } from '../lib/dialogo'
 
 export default function CuentaNube() {
@@ -51,6 +52,23 @@ export default function CuentaNube() {
           </button>
           <button className="btn-ghost" onClick={async () => (await confirmar({ titulo: '¿Cerrar sesión en este dispositivo?', texto: 'Los datos se quedan guardados aquí y en la nube.', si: 'Cerrar sesión' })) && cerrarSesion()}>
             <LogOut size={17} /> Cerrar sesión
+          </button>
+        </div>
+        <div className="border-t border-slate-100 pt-3">
+          <button className="btn-ghost px-3 py-1.5 text-xs text-rose-600" onClick={async () => {
+            const pendientes = s.pendientes > 0
+            const ok = await confirmar({
+              titulo: '¿Cerrar sesión y borrar los datos de este dispositivo?',
+              texto: pendientes
+                ? `⚠️ Hay ${s.pendientes} cambio(s) que todavía no se subieron a la nube y se perderán. Conéctate a internet y toca “Sincronizar ahora” antes, si puedes.`
+                : 'Todo está guardado en la nube: podrás verlo de nuevo al iniciar sesión en cualquier dispositivo. Úsalo si el celular no es tuyo, se va a cambiar o se lo vas a dar a otra persona.',
+              si: 'Cerrar sesión y borrar', peligro: true,
+            })
+            if (!ok) return
+            try { await cerrarSesion() } catch { /* sin internet: igual se borra la sesión de este dispositivo */ }
+            await borrarDispositivo()
+          }}>
+            <Trash2 size={15} /> Cerrar sesión y borrar los datos de este dispositivo
           </button>
         </div>
       </div>
