@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, ChevronRight, Search, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import Duplicados from '../components/Duplicados'
 import PacienteForm from '../components/PacienteForm'
 import { Avatar, Encabezado, Modal, Vacio } from '../components/ui'
 import { db } from '../lib/db'
@@ -22,6 +23,8 @@ export default function Pacientes() {
     <>
       <Encabezado titulo="Pacientes" sub={total !== undefined ? `${total} registrados` : ''}
         accion={<button className="btn-primary" onClick={() => setNuevo(true)} aria-label="Nuevo paciente"><UserPlus size={18} /><span className="hidden sm:inline">Nuevo paciente</span></button>} />
+
+      <Duplicados />
 
       <div className="relative mb-4">
         <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
