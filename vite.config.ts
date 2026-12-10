@@ -8,6 +8,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // El registro se hace en entrada-app.tsx: la página del QR de los pacientes no instala la copia sin conexión
+      injectRegister: false,
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Consultorio Dental',

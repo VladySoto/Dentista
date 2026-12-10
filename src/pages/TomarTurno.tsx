@@ -1,8 +1,12 @@
 import { AlertCircle, BellRing, CheckCircle2, Clock, Loader2, PartyPopper, Timer, XCircle } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { useParams } from 'react-router-dom'
-import { hoy } from '../lib/db'
 import { supabase } from '../lib/supabase'
+
+/** Fecha de hoy (YYYY-MM-DD) sin cargar la base de datos local. */
+function hoy(d = new Date()) {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
 
 type Info = { consultorio: string; horario?: string; direccion?: string; motivos?: string[] | null }
 type Guardado = { turno: string; numero: number; fecha: string }
@@ -37,8 +41,7 @@ const guardar = (codigo: string, g: Guardado | null) => {
 }
 
 /** Página pública: el paciente toma turno desde su celular (sin cuenta). */
-export default function TomarTurno() {
-  const codigo = useParams().codigo ?? ''
+export default function TomarTurno({ codigo }: { codigo: string }) {
   const [info, setInfo] = useState<Info | null | undefined>(undefined)
   const [mio, setMio] = useState<Guardado | null>(() => leer(codigo))
 
