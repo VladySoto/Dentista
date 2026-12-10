@@ -7,6 +7,7 @@ import Bloqueo from './components/Bloqueo'
 import CapaDialogos from './components/CapaDialogos'
 import Layout from './components/Layout'
 import { iniciarSincronizacion } from './lib/sync'
+import { iniciarAvisos } from './lib/avisos'
 import Ajustes from './pages/Ajustes'
 import Bienvenida from './pages/Bienvenida'
 import Caja from './pages/Caja'
@@ -23,6 +24,7 @@ export function montar(raiz: Root) {
   // Copia sin conexión de la app (solo para el dentista, no para los pacientes del QR)
   registerSW({ immediate: true })
   iniciarSincronizacion()
+  iniciarAvisos()
   // Pide al navegador que no borre los datos locales automáticamente
   navigator.storage?.persist?.()
 

@@ -130,7 +130,7 @@ function Formulario({ codigo, motivos, onListo }: { codigo: string; motivos: str
 
 function MiTurno({ codigo, mio, onOtro }: { codigo: string; mio: Guardado; onOtro: () => void }) {
   const [e, setE] = useState<Estado | null>(null)
-  const [avisos, setAvisos] = useState(() => typeof Notification !== 'undefined' && Notification.permission === 'granted')
+  const [avisos, setAvisos] = useState<false | 'pagina' | 'siempre'>(() => typeof Notification !== 'undefined' && Notification.permission === 'granted' ? 'pagina' : false)
   const avisado = useRef<{ cerca?: boolean; turno?: boolean }>({})
   const [confirmarOtro, setConfirmarOtro] = useState(false)
 
@@ -161,9 +161,16 @@ function MiTurno({ codigo, mio, onOtro }: { codigo: string; mio: Guardado; onOtr
 
   async function activarAvisos() {
     prepararSonido() // el navegador solo permite sonar si se preparó con un toque
-    setAvisos(true)
+    setAvisos('pagina')
     if (typeof Notification !== 'undefined' && Notification.permission === 'default') await Notification.requestPermission()
+    if (await suscribirPush(codigo, mio.turno)) setAvisos('siempre')
   }
+
+  // Si ya dio permiso antes, renueva el aviso para esta ficha sin pedir nada
+  useEffect(() => {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted')
+      suscribirPush(codigo, mio.turno).then((ok) => ok && setAvisos('siempre'))
+  }, [codigo, mio.turno])
 
   const numero = e?.numero ?? mio.numero
   const estado = e?.estado ?? 'espera'
@@ -212,9 +219,13 @@ function MiTurno({ codigo, mio, onOtro }: { codigo: string; mio: Guardado; onOtr
           <BellRing /> Avisarme cuando me toque
         </button>
       ) : (
-        <p className="flex items-center justify-center gap-2 rounded-2xl bg-teal-50 p-3 text-base text-teal-800"><BellRing size={20} /> Le avisaremos con sonido y vibración</p>
+        <p className="flex items-center justify-center gap-2 rounded-2xl bg-teal-50 p-3 text-base text-teal-800">
+          <BellRing size={20} /> {avisos === 'siempre' ? 'Le avisaremos en su celular, aunque cierre esta página' : 'Le avisaremos con sonido y vibración'}
+        </p>
       )}
-      <p className="text-base text-slate-500">Deje esta página abierta: se actualiza sola y le avisa cuando llamen su ficha.</p>
+      <p className="text-base text-slate-500">
+        {avisos === 'siempre' ? 'Puede cerrar esta página: el aviso le llegará igual.' : 'Deje esta página abierta: se actualiza sola y le avisa cuando llamen su ficha.'}
+      </p>
       {!confirmarOtro ? (
         <button className="text-sm text-slate-500 underline" onClick={() => setConfirmarOtro(true)}>Me equivoqué de número</button>
       ) : (
@@ -228,6 +239,34 @@ function MiTurno({ codigo, mio, onOtro }: { codigo: string; mio: Guardado; onOtr
       )}
     </div>
   )
+}
+
+// Página del paciente: su propio service worker (solo para avisos), con alcance en esta página
+function registrarSW() {
+  if (!('serviceWorker' in navigator)) return Promise.resolve(undefined)
+  return navigator.serviceWorker.register('/sw-paciente.js', { scope: location.pathname }).catch(() => undefined)
+}
+
+function base64aBytes(b64: string) {
+  const s = atob((b64 + '='.repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'))
+  return Uint8Array.from(s, (c) => c.charCodeAt(0))
+}
+
+/** Pide al celular avisos «push» para esta ficha. Devuelve false si no se puede (iPhone sin instalar, consultorio sin avisos activos…). */
+async function suscribirPush(codigo: string, turno: string) {
+  try {
+    if (!('PushManager' in window) || Notification.permission !== 'granted') return false
+    const { data: clave } = await supabase.rpc('clave_push')
+    if (!clave) return false
+    const reg = await registrarSW()
+    if (!reg) return false
+    await navigator.serviceWorker.ready
+    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64aBytes(clave as string) }))
+    const { error } = await supabase.rpc('guardar_aviso', { p_codigo: codigo, p_turno: turno, p_suscripcion: sub.toJSON() })
+    return !error
+  } catch {
+    return false
+  }
 }
 
 let audio: AudioContext | null = null
@@ -247,7 +286,8 @@ function avisar(titulo: string, cuerpo: string) {
     })
   } catch { /* sin sonido */ }
   if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-    navigator.serviceWorker?.ready
+    registrarSW()
+      .then((r) => (r ? navigator.serviceWorker.ready : Promise.reject()))
       .then((r) => r.showNotification(titulo, { body: cuerpo, icon: '/icon.svg', tag: 'turno' }))
       .catch(() => new Notification(titulo, { body: cuerpo, icon: '/icon.svg' }))
   }

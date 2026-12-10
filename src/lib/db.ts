@@ -203,6 +203,8 @@ export interface Config {
   qrPagoTitular?: string
   /** Código secreto del QR de turnos (vacío = turnos por QR desactivados). */
   codigoQR?: string
+  /** Avisos «push» al celular del paciente activados (requiere la función «avisos» en Supabase). */
+  avisosPush?: boolean
   plantillas: { cita: string; control: string; saldo: string }
 }
 

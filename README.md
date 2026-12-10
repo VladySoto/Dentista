@@ -37,7 +37,8 @@ Pensada para un dentista que trabaja solo: la app le ahorra pasos entre paciente
 React 18 + TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), vite-plugin-pwa, Supabase (nube, cuentas y archivos), jsPDF, Vercel (publicación).
 
 ## Nube (Supabase)
-1. En Supabase → **SQL Editor** → pegar y ejecutar `supabase/schema.sql` luego `supabase/02-turnos-qr.sql`, `supabase/03-fotos.sql` `supabase/04-tiempo-estimado.sql` y `supabase/05-fichas.sql`.
+1. En Supabase → **SQL Editor** → pegar y ejecutar `supabase/schema.sql` luego `supabase/02-turnos-qr.sql`, `supabase/03-fotos.sql` `supabase/04-tiempo-estimado.sql` `supabase/05-fichas.sql` y `supabase/06-avisos.sql`.
+1. (Opcional, avisos al celular del paciente) En Supabase → **Edge Functions** → crear la función `avisos` con el código de `supabase/functions/avisos/index.ts`. Luego en la app: Ajustes → QR de la sala → Activar avisos.
 2. La URL y la llave *publishable* del proyecto están en `src/lib/supabase.ts`
    (se pueden cambiar con `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY`).
 3. Cada usuario solo puede ver sus propios registros (Row Level Security).

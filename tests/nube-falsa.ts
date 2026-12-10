@@ -18,6 +18,10 @@ export class NubeFalsa {
   filas = new Map<string, Fila>()
   /** true = simula que no hay internet */
   caida = false
+  /** Función «avisos»: false = todavía no se creó en Supabase */
+  funcionAvisos = true
+  llamadasAvisos: any[] = []
+  suscripciones: any[] = []
   private reloj = 0
 
   private ts() {
@@ -58,6 +62,11 @@ export class NubeFalsa {
       })
       return { turno: String(id), numero: a.p_ficha, repetido: false }
     },
+    clave_push: () => (this.funcionAvisos ? 'BCLAVEPUBLICADEPRUEBA' : null),
+    guardar_aviso: (a) => {
+      this.suscripciones.push(a)
+      return null
+    },
     mi_turno: ({ p_turno }) => {
       const t = this.filas.get(`turnos/${p_turno}`)
       if (!t || t.borrado) return { estado: 'cancelado' }
@@ -90,6 +99,12 @@ export class NubeFalsa {
       })
     }
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers: H, body: '' })
+    if (url.pathname === '/functions/v1/avisos') {
+      if (!this.funcionAvisos) return json({ code: 'NOT_FOUND', message: 'Requested function was not found' }, 404)
+      if (!(req.headers()['authorization'] || '').includes('tok')) return json({ error: 'Inicie sesión en la app.' }, 401)
+      this.llamadasAvisos.push(JSON.parse(req.postData() || '{}'))
+      return json({ ok: true, enviados: 0 })
+    }
     if (url.pathname.startsWith('/rest/v1/rpc/')) {
       const fn = this.rpc[url.pathname.split('/').pop()!]
       try {

@@ -50,7 +50,7 @@ function nuevoId() {
   return ultimoId
 }
 
-const esRemota = (tx?: Transaction | null) => !!(tx as unknown as { __remoto?: boolean } | null)?.__remoto
+export const esRemota = (tx?: Transaction | null) => !!(tx as unknown as { __remoto?: boolean } | null)?.__remoto
 
 // Los hooks corren dentro de la transacción de Dexie, donde no se puede escribir en otra
 // tabla; por eso los cambios se juntan aquí y se anotan justo después.

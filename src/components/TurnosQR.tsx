@@ -1,4 +1,4 @@
-import { Copy, ExternalLink, Printer, QrCode, RefreshCw } from 'lucide-react'
+import { BellRing, CheckCircle2, Copy, ExternalLink, Loader2, Printer, QrCode, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { db } from '../lib/db'
@@ -6,6 +6,7 @@ import { nuevoCodigoQR, urlTurnos, useQR } from '../lib/qr'
 import { useSync } from '../lib/sync'
 import { useConfig } from '../lib/useConfig'
 import { confirmar } from '../lib/dialogo'
+import { activarAvisosPush, desactivarAvisosPush } from '../lib/avisos'
 
 export default function TurnosQR() {
   const config = useConfig()
@@ -42,6 +43,7 @@ export default function TurnosQR() {
           </div>
         </div>
       </div>
+      <AvisosPush activos={!!config.avisosPush} />
       <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
         <button className="btn-ghost px-3 py-1.5 text-xs" onClick={async () =>
           (await confirmar({ titulo: '¿Cambiar el código del QR?', texto: 'El cartel actual dejará de funcionar y tendrás que imprimir uno nuevo. Úsalo solo si alguien está abusando del QR.', si: 'Cambiar código', peligro: true })) && guardarCodigo(nuevoCodigoQR())}>
@@ -52,6 +54,38 @@ export default function TurnosQR() {
           Desactivar
         </button>
       </div>
+    </div>
+  )
+}
+
+function AvisosPush({ activos }: { activos: boolean }) {
+  const [probando, setProbando] = useState(false)
+  const [error, setError] = useState('')
+
+  async function activar() {
+    setProbando(true); setError('')
+    setError((await activarAvisosPush()) ?? '')
+    setProbando(false)
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 p-3">
+      <p className="flex items-center gap-2 font-semibold"><BellRing size={18} className="text-teal-700" /> Avisos aunque cierren la página</p>
+      {activos ? (
+        <>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-teal-800"><CheckCircle2 size={16} /> Activos. Al llamar una ficha, al paciente le llega un aviso al celular («¡Es su turno!»), y a los 2 siguientes «Ya casi es su turno».</p>
+          <p className="mt-1 text-xs text-slate-500">Funciona en celulares Android. En iPhone solo si el paciente agregó la página a su pantalla de inicio.</p>
+          <button className="btn-ghost mt-2 px-3 py-1.5 text-xs text-rose-600" onClick={desactivarAvisosPush}>Desactivar avisos</button>
+        </>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-slate-600">Así el paciente puede salir a esperar afuera: el aviso le llega igual. Necesita un paso único en Supabase (la función «avisos»).</p>
+          <button className="btn-soft mt-2 px-3 py-2" onClick={activar} disabled={probando}>
+            {probando ? <Loader2 size={16} className="animate-spin" /> : <BellRing size={16} />} {probando ? 'Probando…' : 'Activar avisos'}
+          </button>
+          {error && <p className="mt-2 rounded-lg bg-rose-50 p-2 text-sm text-rose-800" role="alert">{error}</p>}
+        </>
+      )}
     </div>
   )
 }
