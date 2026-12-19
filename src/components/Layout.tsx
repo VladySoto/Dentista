@@ -1,5 +1,5 @@
 import { BarChart3, CalendarDays, LayoutGrid, ListOrdered, Package, Search, Settings, Users, Wallet } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CONFIG_INICIAL, db } from '../lib/db'
 import { useAlertasInventario } from '../lib/inventario'
@@ -7,6 +7,7 @@ import { useConfig } from '../lib/useConfig'
 import BuscadorGlobal from './BuscadorGlobal'
 import { AvisoNube, EstadoNube, IndicadorNube } from './CuentaNube'
 import RecordatorioRespaldo from './RecordatorioRespaldo'
+import ResumenDia from './ResumenDia'
 
 const principales = [
   { to: '/', label: 'Sala de espera', corto: 'Espera', icono: ListOrdered },
@@ -86,8 +87,8 @@ export default function Layout() {
 
       <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-6 2xl:max-w-6xl">
         <AvisoNube />
-        {pathname === '/' && <RecordatorioRespaldo />}
-        <Outlet />
+        {pathname === '/' && <><ResumenDia /><RecordatorioRespaldo /></>}
+        <Suspense fallback={<div className="flex justify-center py-16" role="status" aria-label="Cargando"><span className="h-8 w-8 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" /></div>}><Outlet /></Suspense>
       </main>
 
       <BuscadorGlobal abierto={buscar} onCerrar={() => setBuscar(false)} />
