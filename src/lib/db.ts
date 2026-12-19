@@ -117,6 +117,15 @@ export interface Consulta {
   metodoPago?: MetodoPago
   notas?: string
   proximoControl?: string // YYYY-MM-DD
+  /** Si el tratamiento se paga en cuotas: costo es el total y pagado el adelanto. */
+  plan?: PlanCuotas
+}
+
+/** Plan de pagos en cuotas mensuales (ortodoncia, prótesis…). */
+export interface PlanCuotas {
+  cuotas: number
+  /** Fecha de la primera cuota (YYYY-MM-DD); las demás, el mismo día de cada mes. */
+  primera: string
 }
 
 /** Abono a una deuda, fuera de una consulta. */
@@ -127,6 +136,8 @@ export interface Pago {
   monto: number
   metodo?: MetodoPago
   nota?: string
+  /** Consulta (plan de pagos) a la que corresponde este pago. */
+  consultaId?: number
 }
 
 export type TipoArchivo = 'foto' | 'radiografia'

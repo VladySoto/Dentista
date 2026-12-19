@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
-  AlertTriangle, ArrowLeft, Banknote, CalendarClock, CalendarDays, FileText, Receipt, UserRound, ClipboardList, MessageCircle, Pencil, Phone, Plus, Stethoscope, Trash2, Wallet,
+  AlertTriangle, ArrowLeft, Banknote, CalendarRange, CalendarClock, CalendarDays, FileText, Receipt, UserRound, ClipboardList, MessageCircle, Pencil, Phone, Plus, Stethoscope, Trash2, Wallet,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -10,6 +10,8 @@ import { DocumentoItem, PresupuestoForm, RecetaForm } from '../components/Docume
 import Galeria from '../components/Galeria'
 import Odontograma from '../components/Odontograma'
 import PacienteForm from '../components/PacienteForm'
+import { FormPlan, TarjetaPlan } from '../components/PlanPagos'
+import { planesActivos } from '../lib/planes'
 import { Avatar, Campo, Modal, Vacio } from '../components/ui'
 import {
   avisoWhatsApp, calcularSaldo, db, enlaceWhatsApp, hoy, llamarSiguiente, METODOS, numeroVisible, ultimoLlamado, varsPlantilla, type Consulta, type MetodoPago, type Paciente, type Pago,
@@ -32,6 +34,8 @@ export default function PacienteDetalle() {
   const [editar, setEditar] = useState(false)
   const [modalConsulta, setModalConsulta] = useState<ModalConsulta>(null)
   const [modalPago, setModalPago] = useState(false)
+  const [pagoPlan, setPagoPlan] = useState<{ consultaId: number; monto: number; nota: string } | null>(null)
+  const [modalPlan, setModalPlan] = useState(false)
   const [modalCita, setModalCita] = useState(false)
   const [modalDoc, setModalDoc] = useState<'receta' | 'presupuesto' | null>(null)
 
@@ -63,6 +67,7 @@ export default function PacienteDetalle() {
   const waChat = enlaceWhatsApp(p.telefono)
   const waSaldo = avisoWhatsApp(p, config.plantillas.saldo, vars)
   const turno = fila?.activo
+  const planes = planesActivos(consultas, pagos)
   const waCita = proximaCita && avisoWhatsApp(p, config.plantillas.cita, { ...vars, fecha: fechaLarga(proximaCita.fecha), hora: proximaCita.hora })
 
   const historial = [
@@ -166,6 +171,10 @@ export default function PacienteDetalle() {
         )}
       </div>
 
+      {planes.map(({ c }) => (
+        <TarjetaPlan key={c.id} c={c} pagos={pagos} paciente={p} onCobrar={(monto, nota) => setPagoPlan({ consultaId: c.id!, monto, nota })} />
+      ))}
+
       {proximaCita !== undefined && (
         proximaCita ? (
           <div className="card mb-4 flex items-center gap-3 border-dashed border-teal-300 p-4">
@@ -194,10 +203,11 @@ export default function PacienteDetalle() {
 
       {tab === 'historial' && (
         <>
-          <div className="mb-4 grid grid-cols-2 gap-2 sm:flex">
-            {!turno && <button className="btn-primary col-span-2 min-h-12 sm:flex-1" onClick={() => setModalConsulta({ modo: 'nueva' })}><Plus size={18} /> Nueva consulta</button>}
-            <button className="btn-soft min-h-12 sm:flex-1" onClick={() => setModalDoc('receta')}><FileText size={18} /> Receta</button>
-            <button className="btn-soft min-h-12 sm:flex-1" onClick={() => setModalDoc('presupuesto')}><Receipt size={18} /> Presupuesto</button>
+          <div className="mb-4 grid grid-cols-3 gap-2 sm:flex">
+            {!turno && <button className="btn-primary col-span-3 min-h-12 sm:flex-1" onClick={() => setModalConsulta({ modo: 'nueva' })}><Plus size={18} /> Nueva consulta</button>}
+            <button className="btn-soft min-h-12 flex-col gap-0.5 px-1 text-[13px] sm:flex-1 sm:flex-row sm:gap-2 sm:text-sm" onClick={() => setModalDoc('receta')}><FileText size={18} /> Receta</button>
+            <button className="btn-soft min-h-12 flex-col gap-0.5 px-1 text-[13px] sm:flex-1 sm:flex-row sm:gap-2 sm:text-sm" onClick={() => setModalDoc('presupuesto')}><Receipt size={18} /> Presupuesto</button>
+            <button className="btn-soft min-h-12 flex-col gap-0.5 px-1 text-[13px] sm:flex-1 sm:flex-row sm:gap-2 sm:text-sm" onClick={() => setModalPlan(true)}><CalendarRange size={18} /> Plan de pagos</button>
           </div>
           {historial.length === 0 ? (
             <Vacio icono={<ClipboardList size={28} />} titulo="Sin consultas registradas" texto="Cada atención que registres aparecerá aquí, en orden cronológico." />
@@ -304,6 +314,14 @@ export default function PacienteDetalle() {
       <Modal abierto={modalPago} onCerrar={() => setModalPago(false)} titulo="Registrar pago">
         <FormPago pacienteId={id} saldo={saldo} onListo={() => setModalPago(false)} />
       </Modal>
+
+      <Modal abierto={!!pagoPlan} onCerrar={() => setPagoPlan(null)} titulo="Cobrar cuota">
+        {pagoPlan && <FormPago key={pagoPlan.consultaId + pagoPlan.nota} pacienteId={id} saldo={saldo} plan={pagoPlan} onListo={() => setPagoPlan(null)} />}
+      </Modal>
+
+      <Modal abierto={modalPlan} onCerrar={() => setModalPlan(false)} titulo="Nuevo plan de pagos">
+        {modalPlan && <FormPlan pacienteId={id} onListo={() => setModalPlan(false)} />}
+      </Modal>
     </>
   )
 }
@@ -317,23 +335,25 @@ function PagoItem({ pg, paciente }: { pg: Pago; paciente: Paciente }) {
         <span className="flex items-center gap-1 text-xs text-slate-500">
           {fechaCorta(pg.fecha)}
           <BotonRecibo paciente={paciente} datos={{ id: pg.id!, fecha: pg.fecha, monto: pg.monto, concepto: `Abono a cuenta${pg.nota ? ` (${pg.nota})` : ''}`, metodo: pg.metodo }} />
-          <button aria-label="Eliminar pago" className="text-slate-500 hover:text-rose-600" onClick={() => borrarConDeshacer('pagos', pg.id!, 'Pago eliminado')}><Trash2 size={14} /></button>
+          <button aria-label="Eliminar pago" className="btn-ghost -my-2 p-0 text-slate-500 hover:text-rose-600" onClick={() => borrarConDeshacer('pagos', pg.id!, 'Pago eliminado')}><Trash2 size={14} /></button>
         </span>
       </div>
     </li>
   )
 }
 
-function FormPago({ pacienteId, saldo, onListo }: { pacienteId: number; saldo: number; onListo: () => void }) {
-  const [monto, setMonto] = useState(String(saldo))
-  const [nota, setNota] = useState('')
+function FormPago({ pacienteId, saldo, plan, onListo }: {
+  pacienteId: number; saldo: number; plan?: { consultaId: number; monto: number; nota: string }; onListo: () => void
+}) {
+  const [monto, setMonto] = useState(String(plan?.monto ?? saldo))
+  const [nota, setNota] = useState(plan?.nota ?? '')
   const [metodo, setMetodo] = useState<MetodoPago>('efectivo')
   return (
     <form className="space-y-4" onSubmit={async (e) => {
       e.preventDefault()
       const m = Number(monto)
       if (!(m > 0)) return
-      await db.pagos.add({ pacienteId, fecha: Date.now(), monto: m, metodo, nota: nota.trim() || undefined })
+      await db.pagos.add({ pacienteId, fecha: Date.now(), monto: m, metodo, nota: nota.trim() || undefined, consultaId: plan?.consultaId })
       onListo()
     }}>
       <p className="text-sm text-slate-500">Saldo actual: <b className="text-rose-600">Bs {dinero(saldo)}</b></p>

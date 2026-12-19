@@ -7,6 +7,7 @@ import { Avatar, Encabezado, Modal } from '../components/ui'
 import { avisoWhatsApp, calcularSaldo, cobrosSinNombre, db, hoy, METODOS, varsPlantilla, type MetodoPago, type Consulta, type Gasto, type Pago, type Paciente } from '../lib/db'
 import { dinero, fechaCorta, hora } from '../lib/format'
 import { useConfig } from '../lib/useConfig'
+import { planesActivos } from '../lib/planes'
 
 type Periodo = 'hoy' | 'mes'
 type Pestana = 'dinero' | 'deudas' | 'controles'
@@ -53,8 +54,11 @@ export default function Caja() {
     const cPorPac = agrupar<Consulta>(consultas)
     const pPorPac = agrupar<Pago>(pagos)
     const deudores = [...cPorPac.entries()]
-      .map(([id, cs]) => ({ p: porId.get(id), saldo: calcularSaldo(cs, pPorPac.get(id) ?? []) }))
-      .filter((d): d is { p: Paciente; saldo: number } => !!d.p && d.saldo > 0)
+      .map(([id, cs]) => ({
+        p: porId.get(id), saldo: calcularSaldo(cs, pPorPac.get(id) ?? []),
+        atrasadas: planesActivos(cs, pPorPac.get(id) ?? []).reduce((n, x) => n + x.e.atrasadas.length, 0),
+      }))
+      .filter((d): d is { p: Paciente; saldo: number; atrasadas: number } => !!d.p && d.saldo > 0)
       .sort((a, b) => b.saldo - a.saldo)
 
     // Controles: según la última consulta de cada paciente, que vencen en los próximos 14 días o ya vencieron
@@ -176,8 +180,8 @@ export default function Caja() {
         </div>
       <Seccion titulo="Pacientes que deben" icono={<Banknote size={16} />}>
         {datos.deudores.length === 0 ? <p className="p-4 text-sm text-slate-500">Nadie tiene deudas.</p> :
-          datos.deudores.map(({ p, saldo }) => (
-            <Fila key={p.id} p={p} detalle={`Debe Bs ${dinero(saldo)}`} detalleCls="text-rose-600 font-semibold"
+          datos.deudores.map(({ p, saldo, atrasadas }) => (
+            <Fila key={p.id} p={p} detalle={`Debe Bs ${dinero(saldo)}${atrasadas ? ` · ${atrasadas} cuota${atrasadas === 1 ? '' : 's'} atrasada${atrasadas === 1 ? '' : 's'}` : ''}`} detalleCls="text-rose-600 font-semibold"
               wa={avisoWhatsApp(p, config.plantillas.saldo, { ...varsPlantilla(config, p), saldo: dinero(saldo) })} />
           ))}
       </Seccion>
