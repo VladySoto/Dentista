@@ -5,7 +5,7 @@ import { CONFIG_INICIAL, db } from '../lib/db'
 import { useAlertasInventario } from '../lib/inventario'
 import { useConfig } from '../lib/useConfig'
 import BuscadorGlobal from './BuscadorGlobal'
-import { IndicadorNube } from './CuentaNube'
+import { AvisoNube, EstadoNube, IndicadorNube } from './CuentaNube'
 import RecordatorioRespaldo from './RecordatorioRespaldo'
 
 const principales = [
@@ -21,7 +21,7 @@ export const SECUNDARIOS = [
 ]
 
 const Insignia = ({ n }: { n: number }) =>
-  n > 0 ? <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[11px] font-bold leading-5 text-white">{n}</span> : null
+  n > 0 ? <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-xs font-bold leading-5 text-white">{n}</span> : null
 
 export default function Layout() {
   const config = useConfig()
@@ -68,7 +68,7 @@ export default function Layout() {
           </div>
         </div>
         <button onClick={() => setBuscar(true)} className="mb-4 flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-500 hover:border-teal-300">
-          <Search size={16} /> Buscar… <kbd className="ml-auto rounded border border-slate-200 px-1.5 text-[10px]">Ctrl K</kbd>
+          <Search size={16} /> Buscar… <kbd className="ml-auto rounded border border-slate-200 px-1.5 text-xs">Ctrl K</kbd>
         </button>
         <nav className="space-y-1">
           {principales.map(({ to, label, icono }) => enlaceLateral(to, label, icono))}
@@ -80,29 +80,29 @@ export default function Layout() {
       <header className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-slate-200 bg-white/90 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden">
         <img src="/icon.svg" alt="" className="h-7 w-7" />
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">{config.consultorio}</p>
-        <button onClick={() => setBuscar(true)} className="btn-ghost -mr-2 p-2.5" aria-label="Buscar paciente o pantalla"><Search size={21} /></button>
+        <EstadoNube />
+        <button onClick={() => setBuscar(true)} className="btn-ghost -mr-2 h-11 w-11 justify-center p-0" aria-label="Buscar paciente o pantalla"><Search size={21} /></button>
       </header>
 
       <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-6 2xl:max-w-6xl">
+        <AvisoNube />
         {pathname === '/' && <RecordatorioRespaldo />}
         <Outlet />
       </main>
 
       <BuscadorGlobal abierto={buscar} onCerrar={() => setBuscar(false)} />
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         {principales.map(({ to, corto, icono: I }) => (
           <NavLink key={to} to={to} end={to === '/'}
-            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium ${isActive ? 'text-teal-700' : 'text-slate-500'}`}>
+            className={({ isActive }) => `flex flex-col items-center gap-0.5 min-h-14 py-2 text-xs font-semibold ${isActive ? 'text-teal-700' : 'text-slate-500'}`}>
             <I size={22} /> {corto}
           </NavLink>
         ))}
-        <NavLink to="/mas" className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium ${enMas ? 'text-teal-700' : 'text-slate-500'}`}>
+        <NavLink to="/mas" className={`flex flex-col items-center gap-0.5 min-h-14 py-2 text-xs font-semibold ${enMas ? 'text-teal-700' : 'text-slate-500'}`}>
           <span className="relative">
             <LayoutGrid size={22} />
-            <span className="absolute -right-1 -top-0.5 flex">
-              {alertas > 0 ? <span className="h-2 w-2 rounded-full bg-amber-500" /> : <IndicadorNube />}
-            </span>
+            {alertas > 0 && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-500" aria-label="Hay materiales por acabarse" />}
           </span>
           Más
         </NavLink>
