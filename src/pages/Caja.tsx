@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Banknote, CalendarClock, MessageCircle, Plus, Receipt, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
+import { Banknote, CalendarClock, MessageCircle, PhoneCall, Plus, Receipt, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import GastoForm from '../components/GastoForm'
 import { Avatar, Encabezado, Modal } from '../components/ui'
 import { avisoWhatsApp, calcularSaldo, cobrosSinNombre, db, hoy, METODOS, varsPlantilla, type MetodoPago, type Consulta, type Gasto, type Pago, type Paciente } from '../lib/db'
@@ -9,6 +9,7 @@ import { dinero, fechaCorta, hora } from '../lib/format'
 import { useConfig } from '../lib/useConfig'
 
 type Periodo = 'hoy' | 'mes'
+type Pestana = 'dinero' | 'deudas' | 'controles'
 
 function rango(periodo: Periodo) {
   const d = new Date()
@@ -27,6 +28,10 @@ export default function Caja() {
   const config = useConfig()
   const [periodo, setPeriodo] = useState<Periodo>('hoy')
   const [gasto, setGasto] = useState<Gasto | 'nuevo' | null>(null)
+  // La pestaña va en la dirección, así "atrás" y los enlaces llevan a la misma pestaña
+  const [params, setParams] = useSearchParams()
+  const pestana = (['dinero', 'deudas', 'controles'].includes(params.get('ver') ?? '') ? params.get('ver') : 'dinero') as Pestana
+  const verPestana = (k: Pestana) => setParams(k === 'dinero' ? {} : { ver: k }, { replace: true })
 
   const datos = useLiveQuery(async () => {
     const [ini, fin] = rango(periodo)
@@ -70,16 +75,28 @@ export default function Caja() {
   const porCobrar = datos.deudores.reduce((s, d) => s + d.saldo, 0)
   const totalGastos = datos.gastos.reduce((s, g) => s + g.monto, 0)
   const ganancia = total - totalGastos
+  const vencidos = datos.controles.filter((x) => x.ultima.proximoControl! < hoy())
+  const proximos = datos.controles.filter((x) => x.ultima.proximoControl! >= hoy())
 
   return (
     <>
       <Encabezado titulo="Caja" sub="Ingresos, gastos, deudas y controles"
         accion={<button className="btn-soft" onClick={() => setGasto('nuevo')}><Plus size={18} /> Gasto</button>} />
 
-      <div className="mb-4 grid grid-cols-2 rounded-xl bg-slate-200/60 p-1">
+      <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-slate-200/60 p-1" role="tablist" aria-label="Secciones de caja">
+        {([['dinero', 'Dinero', null], ['deudas', 'Deudas', datos.deudores.length], ['controles', 'Controles', datos.controles.length]] as const).map(([k, l, n]) => (
+          <button key={k} role="tab" aria-selected={pestana === k} onClick={() => verPestana(k)}
+            className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-semibold transition ${pestana === k ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'}`}>
+            {l}{n ? <span className={`rounded-full px-1.5 text-xs leading-5 ${k === 'deudas' ? 'bg-rose-100 text-rose-800' : 'bg-sky-100 text-sky-800'}`}>{n}</span> : null}
+          </button>
+        ))}
+      </div>
+
+      {pestana === 'dinero' && (<>
+      <div className="mb-4 grid grid-cols-2 rounded-xl border border-slate-200 bg-white p-1" aria-label="Periodo">
         {([['hoy', 'Hoy'], ['mes', 'Este mes']] as const).map(([k, l]) => (
           <button key={k} onClick={() => setPeriodo(k)}
-            className={`rounded-lg py-2 text-sm font-semibold transition ${periodo === k ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'}`}>{l}</button>
+            className={`min-h-11 rounded-lg text-sm font-semibold transition ${periodo === k ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'}`}>{l}</button>
         ))}
       </div>
 
@@ -87,7 +104,7 @@ export default function Caja() {
         <div className="tema-claro card col-span-2 border-transparent bg-gradient-to-br from-teal-700 to-cyan-800 p-5 text-white">
           <p className="text-sm text-teal-50">Cobrado {periodo === 'hoy' ? 'hoy' : 'este mes'}</p>
           <p className="text-3xl font-bold">Bs {dinero(total)}</p>
-          <p className="mt-1 text-sm text-teal-50">{datos.atenciones} consulta(s) registrada(s)</p>
+          <p className="mt-1 text-sm text-teal-50">{datos.atenciones === 0 ? 'Ninguna consulta registrada' : `${datos.atenciones} consulta${datos.atenciones === 1 ? '' : 's'} registrada${datos.atenciones === 1 ? '' : 's'}`}</p>
           {Object.keys(porMetodo).length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {(Object.entries(porMetodo) as [MetodoPago, number][]).map(([k, v]) => (
@@ -106,16 +123,16 @@ export default function Caja() {
           <p className={`text-xl font-bold ${ganancia < 0 ? 'text-rose-700' : 'text-emerald-700'}`}>{ganancia < 0 ? '−' : ''}Bs {dinero(Math.abs(ganancia))}</p>
           <p className="text-xs text-slate-500">Ganancia (cobrado − gastos)</p>
         </div>
-        <div className="card p-4">
+        <button className="card p-4 text-left hover:bg-slate-50" onClick={() => verPestana('deudas')}>
           <Wallet size={18} className="mb-1 text-rose-500" />
           <p className="text-xl font-bold">Bs {dinero(porCobrar)}</p>
-          <p className="text-xs text-slate-500">Por cobrar (total)</p>
-        </div>
-        <div className="card p-4">
+          <p className="text-xs text-slate-600">Por cobrar (total) ›</p>
+        </button>
+        <button className="card p-4 text-left hover:bg-slate-50" onClick={() => verPestana('controles')}>
           <CalendarClock size={18} className="mb-1 text-sky-500" />
           <p className="text-xl font-bold">{datos.controles.length}</p>
-          <p className="text-xs text-slate-500">Controles por avisar</p>
-        </div>
+          <p className="text-xs text-slate-600">Controles por avisar ›</p>
+        </button>
       </div>
 
       <Seccion titulo="Movimientos" icono={<Receipt size={16} />}>
@@ -136,7 +153,7 @@ export default function Caja() {
         {datos.gastos.length === 0 ? (
           <div className="flex items-center justify-between gap-3 p-4">
             <p className="text-sm text-slate-500">Sin gastos en este periodo.</p>
-            <button className="btn-soft px-3 py-1.5 text-xs" onClick={() => setGasto('nuevo')}><Plus size={15} /> Agregar gasto</button>
+            <button className="btn-soft min-h-11 px-3 text-sm" onClick={() => setGasto('nuevo')}><Plus size={15} /> Agregar gasto</button>
           </div>
         ) : datos.gastos.map((g) => (
           <button key={g.id} onClick={() => setGasto(g)} className="flex w-full items-center gap-3 p-3 text-left hover:bg-slate-50">
@@ -150,25 +167,39 @@ export default function Caja() {
         ))}
       </Seccion>
 
+      </>)}
+
+      {pestana === 'deudas' && (<>
+        <div className="card mb-4 flex items-center gap-3 p-4">
+          <Wallet size={22} className="text-rose-600" />
+          <div><p className="text-xl font-bold">Bs {dinero(porCobrar)}</p><p className="text-sm text-slate-600">Le deben en total {datos.deudores.length} paciente{datos.deudores.length === 1 ? '' : 's'}</p></div>
+        </div>
       <Seccion titulo="Pacientes que deben" icono={<Banknote size={16} />}>
-        {datos.deudores.length === 0 ? <p className="p-4 text-sm text-slate-500">Nadie tiene deudas. 🎉</p> :
+        {datos.deudores.length === 0 ? <p className="p-4 text-sm text-slate-500">Nadie tiene deudas.</p> :
           datos.deudores.map(({ p, saldo }) => (
             <Fila key={p.id} p={p} detalle={`Debe Bs ${dinero(saldo)}`} detalleCls="text-rose-600 font-semibold"
               wa={avisoWhatsApp(p, config.plantillas.saldo, { ...varsPlantilla(config, p), saldo: dinero(saldo) })} />
           ))}
       </Seccion>
 
-      <Seccion titulo="Controles por avisar" icono={<CalendarClock size={16} />}>
-        {datos.controles.length === 0 ? <p className="p-4 text-sm text-slate-500">No hay controles próximos. Al guardar una consulta puedes marcar “Recordar control”.</p> :
-          datos.controles.map(({ p, ultima }) => {
-            const vencido = ultima.proximoControl! < hoy()
-            return (
-              <Fila key={p.id} p={p} detalle={`${vencido ? 'Venció' : 'Toca'} el ${fechaCorta(ultima.proximoControl!)}`}
-                detalleCls={vencido ? 'text-amber-600 font-medium' : ''}
+      </>)}
+
+      {pestana === 'controles' && (<>
+        <Seccion titulo={`Para llamar (ya venció) · ${vencidos.length}`} icono={<PhoneCall size={16} />}>
+          {vencidos.length === 0 ? <p className="p-4 text-sm text-slate-500">Nadie con el control vencido.</p> :
+            vencidos.map(({ p, ultima }) => (
+              <Fila key={p.id} p={p} detalle={`Venció el ${fechaCorta(ultima.proximoControl!)}`} detalleCls="text-rose-700 font-semibold"
                 wa={avisoWhatsApp(p, config.plantillas.control, varsPlantilla(config, p))} />
-            )
-          })}
-      </Seccion>
+            ))}
+        </Seccion>
+        <Seccion titulo={`Próximos 14 días · ${proximos.length}`} icono={<CalendarClock size={16} />}>
+          {proximos.length === 0 ? <p className="p-4 text-sm text-slate-500">No hay controles próximos. Al guardar una consulta puede marcar “Recordar control”.</p> :
+            proximos.map(({ p, ultima }) => (
+              <Fila key={p.id} p={p} detalle={`Toca el ${fechaCorta(ultima.proximoControl!)}`}
+                wa={avisoWhatsApp(p, config.plantillas.control, varsPlantilla(config, p))} />
+            ))}
+        </Seccion>
+      </>)}
       <Modal abierto={!!gasto} onCerrar={() => setGasto(null)} titulo={gasto === 'nuevo' ? 'Nuevo gasto' : 'Editar gasto'}>
         {gasto && <GastoForm key={gasto === 'nuevo' ? 'nuevo' : gasto.id} inicial={gasto === 'nuevo' ? undefined : gasto} onListo={() => setGasto(null)} />}
       </Modal>
@@ -188,14 +219,14 @@ function Seccion({ titulo, icono, children }: { titulo: string; icono: React.Rea
 function Fila({ p, detalle, detalleCls = '', wa }: { p: Paciente; detalle: string; detalleCls?: string; wa: string | null }) {
   return (
     <div className="flex items-center gap-3 p-3">
-      <Link to={`/pacientes/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+      <Link to={`/pacientes/${p.id}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-3">
         <Avatar nombre={p.nombre} size="sm" />
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{p.nombre}</p>
           <p className={`truncate text-xs text-slate-500 ${detalleCls}`}>{detalle}</p>
         </div>
       </Link>
-      {wa ? <a href={wa} target="_blank" rel="noreferrer" className="btn-soft px-3 py-2 text-xs"><MessageCircle size={15} /> Avisar</a>
+      {wa ? <a href={wa} target="_blank" rel="noreferrer" className="btn-soft min-h-11 px-3 text-sm"><MessageCircle size={15} /> Avisar</a>
         : <span className="text-xs text-slate-500">Sin teléfono</span>}
     </div>
   )
