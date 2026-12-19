@@ -34,11 +34,13 @@ export default function BuscadorGlobal({ abierto, onCerrar }: { abierto: boolean
   useEffect(() => { if (abierto) { setQ(''); setSel(0); setTimeout(() => input.current?.focus(), 30) } }, [abierto])
 
   const t = normalizar(q.trim())
-  const pacientes = useLiveQuery(async () => {
-    if (t.length < 2) return []
+  // La búsqueda tarda un instante: se guarda para qué texto es, así no se muestra (ni se abre con Enter) un resultado viejo
+  const encontrados = useLiveQuery(async () => {
+    if (t.length < 2) return { t, lista: [] }
     const todos = await db.pacientes.toArray()
-    return todos.filter((p) => normalizar(p.nombre).includes(t) || p.documento?.includes(t) || p.telefono?.replace(/\D/g, '').includes(t.replace(/\D/g, '') || '\u0000')).slice(0, 7)
-  }, [t]) ?? []
+    return { t, lista: todos.filter((p) => normalizar(p.nombre).includes(t) || p.documento?.includes(t) || p.telefono?.replace(/\D/g, '').includes(t.replace(/\D/g, '') || '\u0000')).slice(0, 7) }
+  }, [t])
+  const pacientes = encontrados?.t === t ? encontrados.lista : []
   const atajos = t ? ATAJOS.filter((a) => normalizar(a.titulo + ' ' + a.palabras).includes(t)).slice(0, 5) : ATAJOS.slice(0, 6)
   const resultados = [
     ...pacientes.map((p) => ({ clave: `p${p.id}`, ruta: `/pacientes/${p.id}`, paciente: p })),
