@@ -41,7 +41,7 @@ export default function AjustesBloqueo() {
             estado.tieneHuella ? (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="flex items-center gap-1.5 text-sm text-emerald-700"><Fingerprint size={18} /> Huella activada</span>
-                <button className="btn-ghost px-3 py-1.5 text-xs" onClick={async () => { await quitarHuella(); cargar() }}>Quitar huella</button>
+                <button className="btn-ghost min-h-11 px-3 text-sm" onClick={async () => { await quitarHuella(); cargar() }}>Quitar huella</button>
               </div>
             ) : (
               <button className="btn-soft" onClick={async () => {
@@ -51,8 +51,8 @@ export default function AjustesBloqueo() {
             )
           )}
           <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-            <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => { setMsg(''); setModo('crear') }}>Cambiar PIN</button>
-            <button className="btn-ghost px-3 py-1.5 text-xs text-rose-600" onClick={() => { setMsg(''); setModo('quitar') }}>Desactivar bloqueo</button>
+            <button className="btn-ghost min-h-11 px-3 text-sm" onClick={() => { setMsg(''); setModo('crear') }}>Cambiar PIN</button>
+            <button className="btn-ghost min-h-11 px-3 text-sm text-rose-600" onClick={() => { setMsg(''); setModo('quitar') }}>Desactivar bloqueo</button>
           </div>
         </>
       )}

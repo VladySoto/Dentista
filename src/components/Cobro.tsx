@@ -27,7 +27,7 @@ export function BotonCobrarQR({ monto, onPagado }: { monto: number; onPagado?: (
   const [abierto, setAbierto] = useState(false)
   return (
     <>
-      <button type="button" className="btn-soft px-3 py-1.5 text-xs" onClick={() => setAbierto(true)}><QrCode size={15} /> Cobrar con QR</button>
+      <button type="button" className="btn-soft min-h-11 px-3 text-sm" onClick={() => setAbierto(true)}><QrCode size={15} /> Cobrar con QR</button>
       <Modal abierto={abierto} onCerrar={() => setAbierto(false)} titulo="Cobrar con QR">
         {config.qrPago ? (
           <div className="text-center">

@@ -11,6 +11,8 @@ export default {
   theme: {
     extend: {
       fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+      // Letra mínima legible: 13 px (antes 12)
+      fontSize: { xs: ['0.8125rem', { lineHeight: '1.125rem' }] },
       colors: {
         ...colores,
         white: variable('white'),

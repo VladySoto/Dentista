@@ -149,9 +149,9 @@ export default function Odontograma({ paciente }: { paciente: Paciente }) {
           i === mitad && <span key="sep" className="border-l border-dashed border-slate-300" />,
           <button key={n} type="button" disabled={!!pasado} onClick={() => setAbierto(n)} aria-label={`Diente ${n}`}
             className="flex flex-col items-center gap-0.5 rounded-md transition enabled:active:scale-90 enabled:hover:bg-teal-50">
-            {arriba && <span className="text-[9px] text-slate-500 sm:text-[10px]">{n}</span>}
+            {arriba && <span className="text-[10px] text-slate-600 sm:text-[11px]">{n}</span>}
             <Diente n={n} estado={dientes[n]} caras={caras[n]} />
-            {!arriba && <span className="text-[9px] text-slate-500 sm:text-[10px]">{n}</span>}
+            {!arriba && <span className="text-[10px] text-slate-600 sm:text-[11px]">{n}</span>}
           </button>,
         ])}
         {Array.from({ length: relleno }, (_, i) => <span key={`b${i}`} />)}
@@ -243,7 +243,7 @@ function EditorDiente({ n, estado, caras, onCambiar }: {
       </div>
       <div className="mx-auto w-52 select-none">
         <Diente n={n} estado={estado} caras={caras} grande onCara={tocarCara} />
-        <div className="mt-1 grid grid-cols-3 text-center text-[10px] text-slate-500">
+        <div className="mt-1 grid grid-cols-3 text-center text-xs text-slate-500">
           <span>{carasPorPosicion(n).izq === 'M' ? '← Mesial' : '← Distal'}</span>
           <span>Centro: oclusal</span>
           <span>{carasPorPosicion(n).der === 'M' ? 'Mesial →' : 'Distal →'}</span>

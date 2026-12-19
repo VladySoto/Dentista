@@ -124,7 +124,7 @@ export default function SalaEspera() {
     <>
       <Encabezado titulo="Sala de espera" sub={fechaLarga(Date.now())}
         accion={turnos.some((t) => t.estado !== 'atendido' || t.numero > 0) && (
-          <button className="btn-ghost px-3 py-2 text-xs text-slate-500" onClick={() => setConfirmarReinicio(true)}>
+          <button className="btn-ghost min-h-11 px-3 text-sm text-slate-500" onClick={() => setConfirmarReinicio(true)}>
             <RotateCcw size={16} /> Reiniciar
           </button>
         )} />
@@ -397,8 +397,8 @@ function TurnoCard({ t, nombre, p, ahora, activo, siguiente, estimado, onAbrir, 
     <div className={`card flex items-center gap-3 p-3 ${activo ? 'border-teal-300 bg-teal-50/60 ring-1 ring-teal-200' : siguiente ? 'border-teal-200' : ''}`}>
       <div aria-label={etiquetaTurno(t)}
         className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl font-bold leading-none ${activo || siguiente ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
-        {t.numero ? <><span className="text-[9px] font-semibold uppercase opacity-90">ficha</span><span className="text-lg">{t.numero}</span></>
-          : <span className="text-[10px] font-semibold uppercase">cita</span>}
+        {t.numero ? <><span className="text-[11px] font-semibold uppercase opacity-90">ficha</span><span className="text-lg">{t.numero}</span></>
+          : <span className="text-xs font-semibold uppercase">cita</span>}
       </div>
       <button onClick={onAbrir} className="min-w-0 flex-1 text-left">
         <p className={`flex items-center gap-1.5 truncate font-semibold ${nombre ? '' : 'italic text-slate-500'}`}>

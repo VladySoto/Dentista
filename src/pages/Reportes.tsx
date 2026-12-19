@@ -165,7 +165,7 @@ function BarrasMeses({ meses, seleccionado, onElegir }: {
             <g key={i} opacity={foco === null || foco === i ? 1 : 0.45}>
               <rect x={x - bw - 1} y={base - alto(m.cobrado)} width={bw} height={alto(m.cobrado)} rx="2.5" fill={C_COBRADO} />
               <rect x={x + 1} y={base - alto(m.gastos)} width={bw} height={alto(m.gastos)} rx="2.5" fill={C_GASTOS} />
-              <text x={x} y={H - 6} textAnchor="middle" fontSize="10" fill={sel ? 'currentColor' : '#64748b'} fontWeight={sel ? 700 : 400}>{m.etiqueta}</text>
+              <text x={x} y={H - 6} textAnchor="middle" fontSize="11" fill={sel ? 'currentColor' : '#64748b'} fontWeight={sel ? 700 : 400}>{m.etiqueta}</text>
               <rect x={i * ancho} y="0" width={ancho} height={H} fill="transparent" className="cursor-pointer"
                 onMouseEnter={() => setFoco(i)} onClick={() => { setFoco(i); onElegir({ anio: m.anio, mes: m.mes }) }} />
             </g>

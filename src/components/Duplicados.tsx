@@ -18,7 +18,7 @@ export default function Duplicados() {
         <button onClick={() => setAbierto(true)} className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-left text-sm text-amber-900">
           <Users size={20} className="shrink-0 text-amber-600" />
           <span className="flex-1"><b>{pares.length === 1 ? '1 posible paciente repetido' : `${pares.length} posibles pacientes repetidos`}</b><br />Revisa y únelos para tener un solo historial.</span>
-          <span className="btn bg-amber-700 px-3 py-1.5 text-xs text-white">Revisar</span>
+          <span className="btn bg-amber-700 min-h-11 px-3 text-sm text-white">Revisar</span>
         </button>
       )}
       <Modal abierto={abierto} onCerrar={() => setAbierto(false)} titulo="Pacientes repetidos">

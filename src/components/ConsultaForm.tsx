@@ -83,8 +83,8 @@ export default function ConsultaForm({ pacienteId, inicial, motivoInicial = '', 
           <Campo label="Pagó (Bs)"><input className="input" type="number" inputMode="decimal" min="0" step="any" value={c.pagado ?? ''} onChange={setNum('pagado')} /></Campo>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button type="button" className="btn-soft px-3 py-1.5 text-xs" onClick={() => setC({ ...c, pagado: c.costo ?? 0 })}>Pagó todo</button>
-          <button type="button" className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setC({ ...c, pagado: 0 })}>No pagó</button>
+          <button type="button" className="btn-soft min-h-11 px-3 text-sm" onClick={() => setC({ ...c, pagado: c.costo ?? 0 })}>Pagó todo</button>
+          <button type="button" className="btn-ghost min-h-11 px-3 text-sm" onClick={() => setC({ ...c, pagado: 0 })}>No pagó</button>
           {(c.costo ?? 0) > 0 && <BotonCobrarQR monto={(c.pagado ?? 0) > 0 ? c.pagado! : c.costo!}
             onPagado={() => setC({ ...c, pagado: (c.pagado ?? 0) > 0 ? c.pagado : c.costo, metodoPago: 'qr' })} />}
           {debe > 0 && <span className="ml-auto text-sm font-semibold text-rose-600">Queda debiendo Bs {dinero(debe)}</span>}

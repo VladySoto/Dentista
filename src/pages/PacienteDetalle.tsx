@@ -98,13 +98,13 @@ export default function PacienteDetalle() {
 
   return (
     <>
-      <Link to={turno ? '/' : '/pacientes'} className="btn-ghost -ml-3 mb-3 px-3 py-1.5"><ArrowLeft size={18} /> {turno ? 'Sala de espera' : 'Pacientes'}</Link>
+      <Link to={turno ? '/' : '/pacientes'} className="btn-ghost -ml-3 mb-3 min-h-11 px-3"><ArrowLeft size={18} /> {turno ? 'Sala de espera' : 'Pacientes'}</Link>
 
       {turno && (
         <div className="tema-claro mb-4 rounded-2xl bg-gradient-to-br from-teal-700 to-cyan-800 p-4 text-white shadow-lg shadow-teal-700/20">
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 flex-col items-center justify-center rounded-xl bg-white/20 font-bold leading-none">
-              <span className="text-[9px] uppercase opacity-90">{turno.numero ? 'ficha' : 'cita'}</span>
+              <span className="text-[11px] uppercase opacity-90">{turno.numero ? 'ficha' : 'cita'}</span>
               <span className="text-xl">{numeroVisible(turno)}</span>
             </div>
             <div className="min-w-0 flex-1">
@@ -127,12 +127,12 @@ export default function PacienteDetalle() {
             <p className="mt-1 text-sm text-slate-500">
               {[e !== null && `${e} años`, p.documento && `CI ${p.documento}`, p.telefono].filter(Boolean).join(' · ') || 'Sin datos adicionales'}
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {p.telefono && <a href={`tel:${p.telefono}`} className="btn-soft px-3 py-2"><Phone size={16} /> Llamar</a>}
-              {waChat && <a href={waChat} target="_blank" rel="noreferrer" className="btn-soft px-3 py-2"><MessageCircle size={16} /> WhatsApp</a>}
-              <button className="btn-ghost px-3 py-2" onClick={() => setEditar(true)}><Pencil size={16} /> Editar</button>
-            </div>
           </div>
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {p.telefono ? <a href={`tel:${p.telefono}`} className="btn-soft min-h-11 gap-1.5 px-1"><Phone size={17} className="shrink-0" /> Llamar</a> : <span />}
+          {waChat ? <a href={waChat} target="_blank" rel="noreferrer" className="btn-soft min-h-11 gap-1.5 px-1"><MessageCircle size={17} className="shrink-0" /> WhatsApp</a> : <span />}
+          <button className="btn-soft min-h-11 px-2" onClick={() => setEditar(true)}><Pencil size={17} /> Editar</button>
         </div>
         {(p.contactoNombre || p.contactoTelefono) && (
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">
@@ -141,14 +141,15 @@ export default function PacienteDetalle() {
               <b>Contacto:</b> {p.contactoNombre}{p.contactoParentesco && ` (${p.contactoParentesco})`}{p.contactoTelefono && ` · ${p.contactoTelefono}`}
               {p.contactoTelefono && (p.avisarContacto || !p.telefono) && <span className="block text-xs text-sky-700">Los avisos de WhatsApp van a este contacto</span>}
             </p>
-            {p.contactoTelefono && <a href={`tel:${p.contactoTelefono}`} className="btn bg-white px-3 py-1.5 text-xs text-sky-700 hover:bg-sky-100"><Phone size={14} /> Llamar</a>}
+            {p.contactoTelefono && <a href={`tel:${p.contactoTelefono}`} className="btn min-h-11 bg-white px-3 text-sm text-sky-800 hover:bg-sky-100"><Phone size={16} /> Llamar</a>}
           </div>
         )}
         {(p.alergias || p.enfermedades || p.medicamentos) && (
-          <div className="mt-4 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            <AlertTriangle size={20} className="shrink-0 text-amber-500" />
+          <div role="note" className={`mt-4 flex gap-3 rounded-xl p-3 text-sm ${p.alergias ? 'border-2 border-rose-500 bg-rose-50 text-rose-950' : 'border border-amber-200 bg-amber-50 text-amber-950'}`}>
+            <AlertTriangle size={22} className={`shrink-0 ${p.alergias ? 'text-rose-600' : 'text-amber-600'}`} />
             <div className="space-y-0.5">
-              {p.alergias && <p><b>Alergias:</b> {p.alergias}</p>}
+              {p.alergias && <p className="text-base font-bold uppercase tracking-wide text-rose-700">¡Alérgico/a!</p>}
+              {p.alergias && <p className="text-base"><b>Alergias:</b> {p.alergias}</p>}
               {p.enfermedades && <p><b>Enfermedades:</b> {p.enfermedades}</p>}
               {p.medicamentos && <p><b>Medicamentos:</b> {p.medicamentos}</p>}
             </div>
@@ -158,8 +159,8 @@ export default function PacienteDetalle() {
           <div className="mt-3 rounded-xl bg-rose-50 p-3">
             <p className="flex items-center gap-2 text-sm font-semibold text-rose-700"><Wallet size={17} /> Saldo pendiente: Bs {dinero(saldo)}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button className="btn bg-white px-3 py-1.5 text-xs text-rose-700 hover:bg-rose-100" onClick={() => setModalPago(true)}><Banknote size={15} /> Registrar pago</button>
-              {waSaldo && <a href={waSaldo} target="_blank" rel="noreferrer" className="btn bg-white px-3 py-1.5 text-xs text-rose-700 hover:bg-rose-100"><MessageCircle size={15} /> Recordar por WhatsApp</a>}
+              <button className="btn min-h-11 bg-white px-3 text-sm text-rose-800 hover:bg-rose-100" onClick={() => setModalPago(true)}><Banknote size={16} /> Registrar pago</button>
+              {waSaldo && <a href={waSaldo} target="_blank" rel="noreferrer" className="btn min-h-11 bg-white px-3 text-sm text-rose-800 hover:bg-rose-100"><MessageCircle size={16} /> Recordar por WhatsApp</a>}
             </div>
           </div>
         )}
@@ -175,7 +176,7 @@ export default function PacienteDetalle() {
               <p className="text-lg font-bold text-teal-700">{proximaCita.hora}</p>
               {proximaCita.motivo && <p className="truncate text-sm text-slate-500">{proximaCita.motivo}</p>}
             </div>
-            {waCita && <a href={waCita} target="_blank" rel="noreferrer" className="btn-soft px-3 py-2 text-xs"><MessageCircle size={15} /> Recordar</a>}
+            {waCita && <a href={waCita} target="_blank" rel="noreferrer" className="btn-soft min-h-11 px-3 text-sm"><MessageCircle size={16} /> Recordar</a>}
           </div>
         ) : (
           <button className="btn-ghost mb-4 w-full border border-dashed border-slate-300 py-3" onClick={() => setModalCita(true)}>
@@ -187,16 +188,16 @@ export default function PacienteDetalle() {
       <div className="mb-4 grid grid-cols-4 rounded-xl bg-slate-200/60 p-1">
         {([['historial', 'Historial'], ['fotos', `Fotos${numFotos ? ` (${numFotos})` : ''}`], ['odontograma', 'Odontograma'], ['datos', 'Datos']] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`truncate rounded-lg px-1 py-2 text-xs font-semibold transition sm:text-sm ${tab === k ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'}`}>{l}</button>
+            className={`min-h-11 truncate rounded-lg px-1 text-[13px] font-semibold transition sm:text-sm ${tab === k ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'}`}>{l}</button>
         ))}
       </div>
 
       {tab === 'historial' && (
         <>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {!turno && <button className="btn-primary flex-1 sm:flex-none" onClick={() => setModalConsulta({ modo: 'nueva' })}><Plus size={18} /> Nueva consulta</button>}
-            <button className="btn-soft flex-1 sm:flex-none" onClick={() => setModalDoc('receta')}><FileText size={18} /> Receta</button>
-            <button className="btn-soft flex-1 sm:flex-none" onClick={() => setModalDoc('presupuesto')}><Receipt size={18} /> Presupuesto</button>
+          <div className="mb-4 grid grid-cols-2 gap-2 sm:flex">
+            {!turno && <button className="btn-primary col-span-2 min-h-12 sm:flex-1" onClick={() => setModalConsulta({ modo: 'nueva' })}><Plus size={18} /> Nueva consulta</button>}
+            <button className="btn-soft min-h-12 sm:flex-1" onClick={() => setModalDoc('receta')}><FileText size={18} /> Receta</button>
+            <button className="btn-soft min-h-12 sm:flex-1" onClick={() => setModalDoc('presupuesto')}><Receipt size={18} /> Presupuesto</button>
           </div>
           {historial.length === 0 ? (
             <Vacio icono={<ClipboardList size={28} />} titulo="Sin consultas registradas" texto="Cada atención que registres aparecerá aquí, en orden cronológico." />

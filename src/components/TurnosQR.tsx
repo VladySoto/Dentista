@@ -45,11 +45,11 @@ export default function TurnosQR() {
       </div>
       <AvisosPush activos={!!config.avisosPush} />
       <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-        <button className="btn-ghost px-3 py-1.5 text-xs" onClick={async () =>
+        <button className="btn-ghost min-h-11 px-3 text-sm" onClick={async () =>
           (await confirmar({ titulo: '¿Cambiar el código del QR?', texto: 'El cartel actual dejará de funcionar y tendrás que imprimir uno nuevo. Úsalo solo si alguien está abusando del QR.', si: 'Cambiar código', peligro: true })) && guardarCodigo(nuevoCodigoQR())}>
           <RefreshCw size={14} /> Cambiar código
         </button>
-        <button className="btn-ghost px-3 py-1.5 text-xs text-rose-600" onClick={async () =>
+        <button className="btn-ghost min-h-11 px-3 text-sm text-rose-600" onClick={async () =>
           (await confirmar({ titulo: '¿Desactivar el QR de los pacientes?', texto: 'El cartel dejará de funcionar.', si: 'Desactivar', peligro: true })) && guardarCodigo(undefined)}>
           Desactivar
         </button>
@@ -75,7 +75,7 @@ function AvisosPush({ activos }: { activos: boolean }) {
         <>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-teal-800"><CheckCircle2 size={16} /> Activos. Al llamar una ficha, al paciente le llega un aviso al celular («¡Es su turno!»), y a los 2 siguientes «Ya casi es su turno».</p>
           <p className="mt-1 text-xs text-slate-500">Funciona en celulares Android. En iPhone solo si el paciente agregó la página a su pantalla de inicio.</p>
-          <button className="btn-ghost mt-2 px-3 py-1.5 text-xs text-rose-600" onClick={desactivarAvisosPush}>Desactivar avisos</button>
+          <button className="btn-ghost mt-2 min-h-11 px-3 text-sm text-rose-600" onClick={desactivarAvisosPush}>Desactivar avisos</button>
         </>
       ) : (
         <>

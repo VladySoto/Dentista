@@ -24,7 +24,7 @@ export default function PacienteSelector({ onElegir, sugerido }: {
 
   if (nuevo) return (
     <div>
-      <button className="btn-ghost -ml-2 mb-2 px-2 py-1 text-xs" onClick={() => setNuevo(null)}>← Volver a buscar</button>
+      <button className="btn-ghost -ml-2 mb-2 min-h-11 px-2 text-sm" onClick={() => setNuevo(null)}>← Volver a buscar</button>
       <PacienteForm nombreInicial={q} datosIniciales={nuevo} onGuardado={onElegir} />
     </div>
   )

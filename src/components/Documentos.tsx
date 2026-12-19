@@ -221,9 +221,9 @@ export function DocumentoItem({ d, paciente }: { d: Documento; paciente: Pacient
           </div>
         </div>
         <div className="mt-2 flex items-center gap-1">
-          <button className="btn-ghost px-2.5 py-1.5 text-xs" disabled={ocupado} onClick={() => exportar(d)}><Share2 size={14} /> Compartir</button>
-          <button className="btn-ghost px-2.5 py-1.5 text-xs" disabled={ocupado} onClick={() => exportar(d, true)}><Download size={14} /> PDF</button>
-          <button className="btn-ghost ml-auto p-1.5 text-slate-500 hover:text-rose-600" aria-label="Eliminar"
+          <button className="btn-ghost min-h-11 px-2.5 text-sm" disabled={ocupado} onClick={() => exportar(d)}><Share2 size={14} /> Compartir</button>
+          <button className="btn-ghost min-h-11 px-2.5 text-sm" disabled={ocupado} onClick={() => exportar(d, true)}><Download size={14} /> PDF</button>
+          <button className="btn-ghost ml-auto p-2 text-slate-500 hover:text-rose-600" aria-label="Eliminar"
             onClick={() => borrarConDeshacer('documentos', d.id!, receta ? 'Receta eliminada' : 'Presupuesto eliminado')}><Trash2 size={14} /></button>
         </div>
       </div>

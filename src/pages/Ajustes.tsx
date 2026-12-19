@@ -88,7 +88,7 @@ export default function Ajustes() {
 
   if (cat) return (
     <>
-      <Link to="/ajustes" className="btn-ghost -ml-3 mb-3 px-3 py-1.5"><ArrowLeft size={18} /> Ajustes</Link>
+      <Link to="/ajustes" className="btn-ghost -ml-3 mb-3 min-h-11 px-3"><ArrowLeft size={18} /> Ajustes</Link>
       <Encabezado titulo={cat.titulo} />
       <div className="space-y-4">{cat.contenido()}</div>
     </>
@@ -189,21 +189,23 @@ export function Tratamientos() {
       sub="Aparecen como botones al registrar una consulta; el precio se suma solo. Los precios iniciales son de ejemplo.">
       <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
         {lista?.map((t) => (
-          <div key={t.id} className="flex items-center gap-2 p-2">
-            <input className="input flex-1 border-transparent px-2 py-1.5 hover:border-slate-200" defaultValue={t.nombre}
+          <div key={t.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 p-2">
+            <input className="input min-w-[13rem] flex-1 border-transparent px-2 py-1.5 hover:border-slate-200" defaultValue={t.nombre}
               onBlur={(e) => e.target.value.trim() && e.target.value !== t.nombre && db.tratamientos.update(t.id!, { nombre: e.target.value.trim() })} aria-label="Nombre" />
+            <div className="ml-auto flex items-center gap-2">
             <span className="text-sm text-slate-500">Bs</span>
             <input className="input w-24 border-transparent px-2 py-1.5 text-right hover:border-slate-200" type="number" inputMode="decimal" min="0" defaultValue={t.precio}
               onBlur={(e) => Number(e.target.value) !== t.precio && db.tratamientos.update(t.id!, { precio: Number(e.target.value) || 0 })} aria-label="Precio" />
-            <button className="btn-ghost p-2 text-slate-500 hover:text-rose-600" aria-label={`Eliminar ${t.nombre}`}
+            <button className="btn-ghost h-11 w-11 shrink-0 justify-center p-0 text-slate-500 hover:text-rose-600" aria-label={`Eliminar ${t.nombre}`}
               onClick={() => borrarConDeshacer('tratamientos', t.id!, `“${t.nombre}” eliminado`)}><Trash2 size={16} /></button>
+            </div>
           </div>
         ))}
       </div>
       <div className="mt-3 flex gap-2">
         <input className="input flex-1" placeholder="Nuevo tratamiento" value={nombre} onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && agregar()} />
         <input className="input w-24" placeholder="Bs" type="number" inputMode="decimal" min="0" value={precio} onChange={(e) => setPrecio(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && agregar()} />
-        <button className="btn-soft px-3" onClick={agregar} aria-label="Agregar tratamiento"><Plus size={18} /></button>
+        <button className="btn-soft w-11 justify-center px-0" onClick={agregar} aria-label="Agregar tratamiento"><Plus size={18} /></button>
       </div>
     </Seccion>
   )
@@ -225,7 +227,7 @@ function usePromediosReales() {
 }
 
 function MotivosTiempos() {
-  const { form, setForm, boton } = useFormConfig()
+  const { form, setForm } = useFormConfig(true)
   const reales = usePromediosReales()
   const motivos = form.motivos ?? []
   const [nuevo, setNuevo] = useState('')
@@ -235,21 +237,23 @@ function MotivosTiempos() {
 
   return (
     <Seccion icono={<Clock size={20} />} titulo="Motivos y tiempos de atención"
-      sub="Cuánto suele durar cada motivo. Con esto se calcula a qué hora le toca a cada paciente (también a quienes tomaron turno con QR).">
+      sub="Cuánto suele durar cada motivo. Con esto se calcula a qué hora le toca a cada paciente (también a quienes tomaron turno con QR). Los cambios se guardan solos.">
       <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
         {motivos.map((m, i) => {
           const real = reales.get(m.nombre.toLowerCase())
           return (
-            <div key={i} className="flex items-center gap-2 p-2">
-              <div className="min-w-0 flex-1">
+            <div key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 p-2">
+              <div className="min-w-[13rem] flex-1">
                 <input className="input border-transparent px-2 py-1.5 hover:border-slate-200" value={m.nombre} aria-label="Motivo" onChange={(e) => cambiar(i, 'nombre', e.target.value)} />
                 {real && <p className="px-2 text-xs text-slate-500">Real: {real.minutos} min ({real.veces} atenciones)</p>}
               </div>
+              <div className="ml-auto flex items-center gap-2">
               <input className="input w-20 border-transparent px-2 py-1.5 text-right hover:border-slate-200" type="number" min="1" inputMode="numeric"
                 value={m.minutos} aria-label={`Minutos de ${m.nombre}`} onChange={(e) => cambiar(i, 'minutos', e.target.value)} />
               <span className="text-sm text-slate-500">min</span>
-              <button className="btn-ghost p-2 text-slate-500 hover:text-rose-600" aria-label={`Eliminar ${m.nombre}`}
+              <button className="btn-ghost h-11 w-11 shrink-0 justify-center p-0 text-slate-500 hover:text-rose-600" aria-label={`Eliminar ${m.nombre}`}
                 onClick={() => setForm({ ...form, motivos: motivos.filter((_, j) => j !== i) })}><Trash2 size={16} /></button>
+              </div>
             </div>
           )
         })}
@@ -257,7 +261,7 @@ function MotivosTiempos() {
       <div className="mt-3 flex gap-2">
         <input className="input flex-1" placeholder="Nuevo motivo (ej: Prótesis)" value={nuevo} onChange={(e) => setNuevo(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && nuevo.trim()) { setForm({ ...form, motivos: [...motivos, { nombre: nuevo.trim(), minutos: form.minutosPorDefecto ?? 20 }] }); setNuevo('') } }} />
-        <button className="btn-soft px-3" aria-label="Agregar motivo" onClick={() => {
+        <button className="btn-soft w-11 justify-center px-0" aria-label="Agregar motivo" onClick={() => {
           if (!nuevo.trim()) return
           setForm({ ...form, motivos: [...motivos, { nombre: nuevo.trim(), minutos: form.minutosPorDefecto ?? 20 }] }); setNuevo('')
         }}><Plus size={18} /></button>
@@ -269,14 +273,13 @@ function MotivosTiempos() {
         <span className="text-sm text-slate-500">min</span>
       </div>
       {conDatos.length > 0 && (
-        <button className="btn-ghost mt-3 px-3 py-1.5 text-xs text-teal-700" onClick={() => setForm({
+        <button className="btn-ghost mt-3 min-h-11 px-3 text-sm text-teal-700" onClick={() => setForm({
           ...form, motivos: motivos.map((m) => {
             const r = reales.get(m.nombre.toLowerCase())
             return r && r.veces >= 3 ? { ...m, minutos: Math.max(5, Math.round(r.minutos / 5) * 5) } : m
           }),
-        })}><Clock size={14} /> Usar los tiempos reales ({conDatos.length} motivo{conDatos.length === 1 ? '' : 's'} con datos)</button>
+        })}><Clock size={16} /> Usar los tiempos reales ({conDatos.length} motivo{conDatos.length === 1 ? '' : 's'} con datos)</button>
       )}
-      {boton}
     </Seccion>
   )
 }
@@ -319,7 +322,7 @@ function Medicamentos() {
                   <input className="input border-transparent px-2 py-1 text-sm text-slate-600 hover:border-slate-200" defaultValue={m.indicacion} aria-label="Indicación"
                     onBlur={(e) => e.target.value !== m.indicacion && db.medicamentos.update(m.id!, { indicacion: e.target.value.trim() })} />
                 </div>
-                <button className="btn-ghost p-2 text-slate-500 hover:text-rose-600" aria-label={`Eliminar ${m.nombre}`}
+                <button className="btn-ghost h-11 w-11 shrink-0 justify-center p-0 text-slate-500 hover:text-rose-600" aria-label={`Eliminar ${m.nombre}`}
                   onClick={() => borrarConDeshacer('medicamentos', m.id!, `“${m.nombre}” eliminado`)}><Trash2 size={16} /></button>
               </div>
             ))}
